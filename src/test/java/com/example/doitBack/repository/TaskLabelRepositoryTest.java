@@ -1,0 +1,66 @@
+package com.example.doitBack.repository;
+
+import com.example.doitBack.domain.Label;
+import com.example.doitBack.domain.Task;
+import com.example.doitBack.domain.TaskLabel;
+import com.example.doitBack.domain.TaskLabelId;
+import lombok.extern.slf4j.Slf4j;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+
+@SpringBootTest
+@Slf4j
+public class TaskLabelRepositoryTest {
+
+    @Autowired
+    private TaskLabelRepository taskLabelRepository;
+
+    @Test
+    public void testCreate() {
+
+        Task task = Task.builder().id(99L).build();
+        Label label = Label.builder().id(3L).build();
+        TaskLabelId id = TaskLabelId.builder()
+                .taskId(task.getId())
+                .labelId(label.getId())
+
+                .build();
+
+        TaskLabel taskLabel = TaskLabel.builder()
+                .label(label)
+                .task(task)
+                .build();
+
+        TaskLabel result = taskLabelRepository.save(taskLabel);
+
+        log.info(result.toString());
+    }
+
+    @Test
+    public void testRead() {
+
+        Long taskId = 99L;
+
+        List<TaskLabel> TLList = taskLabelRepository.findByTaskId(taskId);
+
+        TLList.forEach(TL -> log.info(TL.toString()));
+    }
+
+    @Test
+    @Transactional
+//    @Commit
+    public void testDelete() {
+
+        Long taskId = 99L;
+
+        taskLabelRepository.deleteByTaskId(taskId);
+
+        List<TaskLabel> TLList = taskLabelRepository.findByTaskId(taskId);
+
+        log.info(TLList.toString());
+    }
+}
