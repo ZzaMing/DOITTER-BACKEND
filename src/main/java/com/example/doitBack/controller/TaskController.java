@@ -76,7 +76,7 @@ public class TaskController {
     public ResponseEntity<ApiResponseDTO<List<TaskResponseDTO>>> readPage(
             @PathVariable("projectId") Long projectId,
             @PageableDefault(
-                    page = 1,
+                    page = 0,
                     size = 10
                     //sort = "createdAt", // 정렬할 필드명 (Task 엔티티 기준)
                     //direction = Sort.Direction.DESC // 정렬 방향 (최신순)
