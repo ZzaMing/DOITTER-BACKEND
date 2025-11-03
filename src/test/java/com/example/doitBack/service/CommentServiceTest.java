@@ -1,0 +1,67 @@
+package com.example.doitBack.service;
+
+import com.example.doitBack.dto.CommentCreateDTO;
+import com.example.doitBack.dto.CommentResponseDTO;
+import com.example.doitBack.dto.CommentUpdateDTO;
+import lombok.extern.slf4j.Slf4j;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+
+@SpringBootTest
+@Slf4j
+public class CommentServiceTest {
+
+    @Autowired
+    private CommentService commentService;
+
+    @Test
+    public void testCreate() {
+
+        for(int i = 1; i < 10; i++) {
+
+            Long taskId = 1L;
+
+            CommentCreateDTO commentCreateDTO = CommentCreateDTO.builder()
+                    .authorId(2L)
+                    .body("서비스테스트 내용입니다" + i)
+                    .build();
+
+            commentService.create(taskId, commentCreateDTO);
+        }
+    }
+
+    @Test
+    public void testReadList() {
+
+        Long taskId = 1L;
+
+        Pageable pageable = PageRequest.of(2, 4);
+
+        Page<CommentResponseDTO> dtoPage = commentService.readList(taskId, pageable);
+
+        dtoPage.getContent().forEach(dto -> log.info(dto.toString()));
+    }
+
+    @Test
+    public void testUpdate() {
+
+        Long commentId = 1L;
+        String body = "수정된 내용 입니다";
+
+        CommentUpdateDTO commentUpdateDTO = CommentUpdateDTO.builder()
+                .body(body)
+                .build();
+
+        commentService.update(commentId, commentUpdateDTO);
+    }
+
+    @Test
+    public void testDelete(){
+
+        commentService.delete(10L);
+    }
+}
