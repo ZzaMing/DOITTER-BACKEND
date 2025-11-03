@@ -16,6 +16,9 @@ public interface TaskLabelRepository extends JpaRepository<TaskLabel, TaskLabelI
     @Query("SELECT tl FROM TaskLabel tl WHERE tl.task.id = :taskId")
     List<TaskLabel> findByTaskId(@Param("taskId") Long taskId);
 
+    @Query("SELECT tl FROM TaskLabel tl JOIN FETCH tl.label l WHERE tl.task.id IN :taskIdList")
+    List<TaskLabel> findByTaskIdList(@Param("taskIdList") List<Long> taskIdList);
+
     @Modifying
     @Query("DELETE FROM TaskLabel tl WHERE tl.task.id = :taskId")
     void deleteByTaskId(@Param("taskId") Long taskId);

@@ -1,9 +1,6 @@
 package com.example.doitBack.domain;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.LocalDateTime;
@@ -33,11 +30,11 @@ public class Task extends  BaseTimeEntity{
 
     private String priority;
 
-    //@ManyToOne(fetch = FetchType.LAZY)
-    private Long projectId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    private Project project;
 
-    // @ManyToOne(fetch = FetchType.LAZY)
-    private Long userId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    private User user;
 
     public void changeTitle(String title) {
         this.title = title;
@@ -61,5 +58,9 @@ public class Task extends  BaseTimeEntity{
 
     public void changePriority(String priority) {
         this.priority = priority;
+    }
+
+    public void changeUser(User user) {
+        this.user = user;
     }
 }

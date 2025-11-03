@@ -6,20 +6,18 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Data
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class TaskDTO {
+public class TaskResponseDTO {
 
     private Long taskId;
 
     private String title;
-
-    private LocalDateTime dueDate;
-
-    private String description;
 
     private String state;
 
@@ -27,8 +25,13 @@ public class TaskDTO {
 
     private String priority;
 
-    private Long project_id;
+    private LocalDateTime dueDate;
 
-    private Long user_id;
+    private String userName;
+
+//    private Long commentCnt;
+
+    @Builder.Default
+    private List<LabelResponseDTO> labels =  new ArrayList<>();
+
 }
-
