@@ -59,5 +59,13 @@ public class LabelServiceTest {
 
         log.info(result.toString());
     }
+
+    @Test
+    public void testDelete() {
+
+        Long labelId = 2L;
+
+        labelService.delete(labelId);
+    }
 }
 
