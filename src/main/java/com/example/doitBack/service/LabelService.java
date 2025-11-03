@@ -51,6 +51,11 @@ public class LabelService {
         return label.getId();
     }
 
+    public void delete(Long labelId) {
+
+        labelRepository.deleteById(labelId);
+    }
+
     public Label toDomain(LabelCreateDTO labelCreateDTO, Project project) {
         return Label.builder()
                 .name(labelCreateDTO.getName())

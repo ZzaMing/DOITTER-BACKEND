@@ -59,7 +59,11 @@ public class LabelController {
     @DeleteMapping("labels/{labelId}")
     public ResponseEntity<ApiResponseDTO<Void>> delete(@PathVariable("labelId") Long labelId){
 
-        return null;
+        labelService.delete(labelId);
+
+        ApiResponseDTO<Void> response = ApiResponseDTO.success("라벨 삭제");
+
+        return ResponseEntity.ok(response);
     }
 
 }
