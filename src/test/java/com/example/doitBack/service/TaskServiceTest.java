@@ -1,8 +1,7 @@
 package com.example.doitBack.service;
 
-import com.example.doitBack.dto.TaskDTO;
-import com.example.doitBack.dto.TaskDetailResponseDTO;
-import com.example.doitBack.dto.TaskPatchDTO;
+import com.example.doitBack.domain.Project;
+import com.example.doitBack.dto.*;
 import com.example.doitBack.repository.TaskRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
@@ -28,59 +27,55 @@ public class TaskServiceTest {
     @Test
     public void testCreateTask() {
 
-        TaskDTO taskDTO = TaskDTO.builder()
+        TaskCreateDTO taskCreateDTO = TaskCreateDTO.builder()
                 .title("테스트 작업")
                 .dueDate(LocalDateTime.now().plusDays(7))
                 .description("테스트용 작업 설명입니다")
                 .state("TODO")
                 .orderIndex(1)
                 .priority("HIGH")
-                .project_id(1L)
-                .user_id(1L)
+                .projectId(1L)
+                .userId(1L)
                 .build();
 
-        Long taskId = taskService.create(taskDTO);
+        Long taskId = taskService.create(taskCreateDTO);
 
         log.info(taskId.toString());
     }
 
-    @Test
-    public void testReadOne() {
-
-        TaskDTO taskDTO = taskService.readOne(2L);
-
-        log.info(taskDTO.toString());
-    }
+//    @Test
+//    public void testReadOne() {
+//
+//        TaskCreateDTO taskCreateDTO = taskService.readOne(2L);
+//
+//        log.info(taskCreateDTO.toString());
+//    }
 
     @Test
     public void testUpdate() {
 
-        TaskDTO taskDTO = TaskDTO.builder()
+        TaskUpdateDTO taskUpdateDTO = TaskUpdateDTO.builder()
                 .taskId(2L)
                 .title("수정된 작업 제목")
                 .dueDate(LocalDateTime.now().plusDays(14))
                 .description("수정된 작업 설명입니다")
-                .state("IN_PROGRESS")
-                .orderIndex(5)
                 .priority("MEDIUM")
                 .build();
 
-        Long taskId = taskService.update(taskDTO);
+        Long taskId = taskService.update(taskUpdateDTO);
 
-        TaskDTO changedTaskDTO = taskService.readOne(taskId);
+//        TaskCreateDTO changedTaskCreateDTO = taskService.readOne(taskId);
 
         log.info(taskId.toString());
-        log.info("================================");
-        log.info(changedTaskDTO.toString());
     }
 
     @Test
     public void testReadPage() {
 
-        Long projectId = 99L;
+        Long projectId = 3L;
 
         Pageable pageable = PageRequest.of(0, 10);
-        Page<TaskDTO> taskDTOPage = taskService.readPage(projectId, pageable);
+        Page<TaskResponseDTO> taskDTOPage = taskService.readPage(projectId, pageable);
 
         // 페이징 정보 로그
         log.info("====================================");
@@ -93,8 +88,8 @@ public class TaskServiceTest {
         log.info("====================================");
 
         // 조회된 Task 목록 로그
-        taskDTOPage.getContent().forEach(taskDTO -> {
-            log.info(taskDTO.toString());
+        taskDTOPage.getContent().forEach(taskResponseDTO -> {
+            log.info(taskResponseDTO.toString());
         });
     }
 

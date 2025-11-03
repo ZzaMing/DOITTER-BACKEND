@@ -51,6 +51,16 @@ public class TaskLabelRepositoryTest {
     }
 
     @Test
+    public void testReadByList(){
+
+        List<Long> taskIdList = List.of(3L,4L);
+
+        List<TaskLabel> TLList = taskLabelRepository.findByTaskIdList(taskIdList);
+
+        TLList.forEach(TL -> log.info(TL.toString()));
+    }
+
+    @Test
     @Transactional
 //    @Commit
     public void testDelete() {

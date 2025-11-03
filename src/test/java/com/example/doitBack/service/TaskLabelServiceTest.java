@@ -18,8 +18,8 @@ public class TaskLabelServiceTest {
     @Test
     public void testSetLabel() {
 
-        Long taskId = 3L;
-        List<Long> labelIdList = List.of(5L, 6L);
+        Long taskId = 4L;
+        List<Long> labelIdList = List.of(6L, 7L, 8L);
 
         List<TaskLabelId> result = taskLabelService.setLabel(taskId, labelIdList);
 

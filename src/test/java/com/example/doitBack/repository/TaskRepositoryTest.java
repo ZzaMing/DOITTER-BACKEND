@@ -1,6 +1,9 @@
 package com.example.doitBack.repository;
 
+import com.example.doitBack.domain.Project;
 import com.example.doitBack.domain.Task;
+import com.example.doitBack.domain.User;
+import com.example.doitBack.dto.TaskResponseDTO;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -72,6 +75,8 @@ public class TaskRepositoryTest {
         for (int i = 0; i < 30; i++) {
 
             LocalDateTime dueDate = LocalDateTime.now().plusDays(i + 1).plusHours(i % 24);
+            Project project = Project.builder().id((long) (i % 5 + 1)).build();
+            User user = User.builder().id((long) (i % 3 + 1)).build();
 
             Task task = Task.builder()
                     .title(titles[i])
@@ -82,9 +87,9 @@ public class TaskRepositoryTest {
                     .state(states[i % states.length])
                     .orderIndex(i + 1)
                     .priority(priorities[i % priorities.length])
-                    .projectId((long) (i % 5 + 1))
+                    .project(project)
 //                    .projectId(99L)
-                    .userId((long) (i % 3 + 1))
+                    .user(user)
                     .build();
             taskRepository.save(task);
         }
