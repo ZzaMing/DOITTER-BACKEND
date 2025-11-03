@@ -7,8 +7,7 @@ import java.time.LocalDateTime;
 
 @Entity
 @Getter
-@ToString
-//@ToString(exclude = {"project_id", "user_id"})
+@ToString(exclude = {"project", "user"})
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor

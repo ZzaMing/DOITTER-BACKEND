@@ -5,8 +5,7 @@ import lombok.*;
 
 @Entity
 @Getter
-@ToString
-//@ToString(exclude = {"project_id"})
+@ToString(exclude = {"project"})
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
