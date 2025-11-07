@@ -18,11 +18,14 @@ public class ProjectRepositoryTest {
     @Test
     public void testInsert() {
 
+//        Project
+
+
         for (int i = 1; i < 20; i++) {
 
             Project project = Project.builder().build();
 
-            projectRepository.save(project);
+            Project resultProject = projectRepository.save(project);
         }
     }
 }
