@@ -4,6 +4,7 @@ import lombok.Data;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.User;
@@ -18,6 +19,8 @@ import java.util.Map;
 @ToString
 public class UserDTO extends User {
 
+    private Long userId;
+
     private String email;
 
     private String password;
@@ -26,10 +29,11 @@ public class UserDTO extends User {
 
     private String role;
 
-    public UserDTO(String email, String password, String name, String role){
+    public UserDTO(Long userId, String email, String password, String name, String role){
 
         super(email,password, Collections.singletonList(new SimpleGrantedAuthority("ROLE_" + role)));
 
+        this.userId = userId;
         this.email = email;
         this.password = password;
         this.role = role;
@@ -40,6 +44,7 @@ public class UserDTO extends User {
 
         Map<String, Object> map = new HashMap<>();
 
+        map.put("userId",userId);
         map.put("email",email);
         map.put("password", password);
         map.put("name", name);

@@ -23,7 +23,7 @@ public class UserRepositoryTest {
 
         User.Role role = User.Role.USER;
 
-        for (int i = 1; i <= 10; i++) {
+        for (int i = 1; i <= 40; i++) {
             User user = User.builder()
                     .name("테스트유저" + i)
                     .email("test" + i + "@gmail.com")
