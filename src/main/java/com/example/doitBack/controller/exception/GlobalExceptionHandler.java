@@ -83,6 +83,21 @@ public class GlobalExceptionHandler {
     }
 
     /**
+     * [400 Bad Request]
+     * 비즈니스 로직 상 잘못된 요청
+     * (예: 마지막 관리자 강등 시도)
+     */
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<ApiResponseDTO<Void>> handleIllegalArgument(IllegalArgumentException e) {
+
+        ApiResponseDTO<Void> response = ApiResponseDTO.error(
+                HttpStatus.BAD_REQUEST.value(),
+                "잘못된 요청입니다." + e.getMessage());
+
+        return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
+    }
+
+    /**
      * [409 Conflict]
      * DB 무결성 제약 조건 위반 (예: 중복 저장, 없는 외래키 삽입 등)
      */
