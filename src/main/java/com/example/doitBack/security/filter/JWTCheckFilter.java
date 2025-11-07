@@ -39,7 +39,6 @@ public class JWTCheckFilter extends OncePerRequestFilter {
 
         log.info("check uri............... {}", path);
 
-
         // 필터 해야함
         return false;
     }
@@ -54,16 +53,18 @@ public class JWTCheckFilter extends OncePerRequestFilter {
         try{
 
             String accessToken = authHeader.substring(7);
+            log.info("accessToken: {}", accessToken);
             Map<String, Object> claims = JWTProvider.validateToken(accessToken);
 
             log.info("JWT claims: {}", claims);
 
+            Long userId =  ((Number) claims.get("userId")).longValue();
             String email = (String) claims.get("email");
             String password = (String) claims.get("password");
             String name = (String) claims.get("name");
-            String role = (String) claims.get("roleNames");
+            String role = (String) claims.get("role");
 
-            UserDTO userDTO = new UserDTO(email, password, name, role);
+            UserDTO userDTO = new UserDTO(userId, email, password, name, role);
 
             log.info("--------------userDTO---------------------");
             log.info(userDTO.toString());

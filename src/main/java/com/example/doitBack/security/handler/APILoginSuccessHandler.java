@@ -28,7 +28,7 @@ public class APILoginSuccessHandler implements AuthenticationSuccessHandler {
 
         Map<String, Object> claims = userDTO.getClaims();
 
-        String accessToken = JWTProvider.generateToken(claims, 10); // 10분
+        String accessToken = JWTProvider.generateToken(claims, 60); // 60분
         String refreshToken = JWTProvider.generateToken(claims, 60 * 24); // 24시간
 
         claims.put("accessToken", accessToken);
