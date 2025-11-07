@@ -1,6 +1,6 @@
 package com.example.doitBack.controller.exception;
 
-import com.example.doitBack.dto.ApiResponseDTO;
+import com.example.doitBack.dto.common.ApiResponseDTO;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;

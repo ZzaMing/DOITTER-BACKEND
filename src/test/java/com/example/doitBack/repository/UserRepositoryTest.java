@@ -1,6 +1,7 @@
 package com.example.doitBack.repository;
 
 import com.example.doitBack.domain.User;
+import com.example.doitBack.repository.user.UserRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

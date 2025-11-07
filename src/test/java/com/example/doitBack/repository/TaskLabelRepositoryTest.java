@@ -4,6 +4,7 @@ import com.example.doitBack.domain.Label;
 import com.example.doitBack.domain.Task;
 import com.example.doitBack.domain.TaskLabel;
 import com.example.doitBack.domain.TaskLabelId;
+import com.example.doitBack.repository.task.TaskLabelRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

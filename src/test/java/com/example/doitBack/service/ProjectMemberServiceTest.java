@@ -2,8 +2,9 @@ package com.example.doitBack.service;
 
 import com.example.doitBack.domain.Project;
 import com.example.doitBack.domain.ProjectMember;
-import com.example.doitBack.dto.ProjectMemberAddDTO;
-import com.example.doitBack.dto.ProjectMemberPatchDTO;
+import com.example.doitBack.dto.project.ProjectMemberAddDTO;
+import com.example.doitBack.dto.project.ProjectMemberPatchDTO;
+import com.example.doitBack.service.project.ProjectMemberService;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

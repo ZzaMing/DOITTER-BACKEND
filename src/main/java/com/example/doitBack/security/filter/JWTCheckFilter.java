@@ -1,7 +1,7 @@
 package com.example.doitBack.security.filter;
 
-import com.example.doitBack.dto.UserDTO;
-import com.example.doitBack.security.JWTProvider;
+import com.example.doitBack.dto.user.UserDTO;
+import com.example.doitBack.security.jwt.JWTProvider;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;

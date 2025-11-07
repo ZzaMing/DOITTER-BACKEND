@@ -1,8 +1,9 @@
 package com.example.doitBack.service;
 
-import com.example.doitBack.dto.CommentCreateDTO;
-import com.example.doitBack.dto.CommentResponseDTO;
-import com.example.doitBack.dto.CommentUpdateDTO;
+import com.example.doitBack.dto.comment.CommentCreateDTO;
+import com.example.doitBack.dto.comment.CommentResponseDTO;
+import com.example.doitBack.dto.comment.CommentUpdateDTO;
+import com.example.doitBack.service.comment.CommentService;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

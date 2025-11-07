@@ -1,6 +1,7 @@
 package com.example.doitBack.service;
 
 import com.example.doitBack.domain.TaskLabelId;
+import com.example.doitBack.service.task.TaskLabelService;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

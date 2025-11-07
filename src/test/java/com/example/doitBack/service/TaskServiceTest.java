@@ -1,8 +1,8 @@
 package com.example.doitBack.service;
 
-import com.example.doitBack.domain.Project;
-import com.example.doitBack.dto.*;
-import com.example.doitBack.repository.TaskRepository;
+import com.example.doitBack.dto.task.*;
+import com.example.doitBack.repository.task.TaskRepository;
+import com.example.doitBack.service.task.TaskService;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

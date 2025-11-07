@@ -1,8 +1,9 @@
 package com.example.doitBack.service;
 
-import com.example.doitBack.dto.LabelCreateDTO;
-import com.example.doitBack.dto.LabelResponseDTO;
-import com.example.doitBack.dto.LabelUpdateDTO;
+import com.example.doitBack.dto.label.LabelCreateDTO;
+import com.example.doitBack.dto.label.LabelResponseDTO;
+import com.example.doitBack.dto.label.LabelUpdateDTO;
+import com.example.doitBack.service.label.LabelService;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
