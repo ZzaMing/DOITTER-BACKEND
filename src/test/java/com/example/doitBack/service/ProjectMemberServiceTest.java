@@ -1,0 +1,67 @@
+package com.example.doitBack.service;
+
+import com.example.doitBack.domain.Project;
+import com.example.doitBack.domain.ProjectMember;
+import com.example.doitBack.dto.ProjectMemberAddDTO;
+import com.example.doitBack.dto.ProjectMemberPatchDTO;
+import lombok.extern.slf4j.Slf4j;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+
+@SpringBootTest
+@Slf4j
+public class ProjectMemberServiceTest {
+
+    @Autowired
+    private ProjectMemberService projectMemberService;
+
+    @Test
+    public void testAddInitialAdmin() {
+
+        Project project = Project.builder().id(1L).build();
+        Long userId = 1L;
+
+        projectMemberService.addInitialAdmin(project, userId);
+    }
+
+    @Test
+    public void testReadMyRole() {
+
+        Long projectId = 1L;
+        Long userId = 1L;
+
+        ProjectMember.Role role = projectMemberService.readMyRole(projectId, userId);
+
+        log.info(role.toString());
+    }
+
+    @Test
+    public void testAddMember() {
+
+        Long projectId = 1L;
+        Long userId = 1L;
+        ProjectMemberAddDTO addDTO = ProjectMemberAddDTO.builder()
+                .memberId(7L)
+                .build();
+
+        Long resultId = projectMemberService.addMember(1L, 1L, addDTO);
+
+        log.info(resultId.toString());
+    }
+
+    @Test
+    public void testUpdateRole() {
+
+        Long projectId = 1L;
+        Long userId = 2L; // 주체
+        Long memberId = 3L; // 타겟
+        ProjectMemberPatchDTO patchDTO = ProjectMemberPatchDTO.builder()
+                .role(ProjectMember.Role.ADMIN)
+                .build();
+
+        Long changedTargetId = projectMemberService.updateRole(projectId,memberId, userId, patchDTO);
+
+        log.info(changedTargetId.toString());
+    }
+}
