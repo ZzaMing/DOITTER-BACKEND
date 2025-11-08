@@ -47,6 +47,7 @@ public class TaskController {
     @PreAuthorize("@projectAuthService.checkViewAccess(#projectId, principal.userId)")
     @GetMapping("/projects/{projectId}/tasks/{taskId}")
     public ResponseEntity<ApiResponseDTO<TaskDetailResponseDTO>> readDetail(
+            @PathVariable("projectId") Long projectId,
             @PathVariable("taskId") Long taskId) {
 
         TaskDetailResponseDTO taskDTO = taskService.getTaskWithLabels(taskId);
@@ -102,15 +103,14 @@ public class TaskController {
 
     //TS-02-02 태스크 상태 순서 변경
     @PreAuthorize("@projectAuthService.checkWriteAccess(#projectId, principal.userId)")
-    @PatchMapping("projects/{projectId}/tasks/{taskId}/status")
-    public ResponseEntity<ApiResponseDTO<Long>> updateStatus(
+    @PatchMapping("projects/{projectId}/tasks/status")
+    public ResponseEntity<ApiResponseDTO<Void>> updateStatus(
             @PathVariable("projectId") Long projectId,
-            @PathVariable("taskId") Long taskId,
             @RequestBody List<TaskPatchDTO> taskPatchDTOList) {
 
         taskService.patchState(taskPatchDTOList);
 
-        ApiResponseDTO<Long> response = ApiResponseDTO.success("상태 변경 완료", taskId);
+        ApiResponseDTO<Void> response = ApiResponseDTO.success("상태 변경 완료");
 
         return ResponseEntity.ok(response);
     }
@@ -119,6 +119,7 @@ public class TaskController {
     @PreAuthorize("@projectAuthService.checkWriteAccess(#projectId, principal.userId)")
     @PostMapping("projects/{projectId}/tasks/{taskId}/labels")
     public ResponseEntity<ApiResponseDTO<List<TaskLabelId>>> setLabel(
+            @PathVariable("projectId") Long projectId,
             @PathVariable("taskId") Long taskId,
             @RequestBody LabelIdRequestDTO labelIds) {
 

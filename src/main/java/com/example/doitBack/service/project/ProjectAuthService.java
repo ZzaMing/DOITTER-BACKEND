@@ -4,6 +4,7 @@ import com.example.doitBack.domain.ProjectMember;
 import com.example.doitBack.repository.comment.CommentRepository;
 import com.example.doitBack.repository.project.ProjectMemberRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -11,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service("projectAuthService")
 @Transactional(readOnly = true) // 읽기 전용이므로
 @RequiredArgsConstructor
+@Slf4j
 public class ProjectAuthService {
 
     private final ProjectMemberRepository projectMemberRepository;
@@ -50,6 +52,9 @@ public class ProjectAuthService {
      * Role을 조회하고, 멤버가 아니면 403 예외 발생
      */
     private ProjectMember.Role getMyRoleOrThrow(Long projectId, Long userId) {
+
+        log.info("{} {}", projectId, userId);
+
         return projectMemberRepository.findMyRole(projectId, userId)
                 .orElseThrow(() -> new AccessDeniedException("이 프로젝트의 멤버가 아닙니다."));
     }

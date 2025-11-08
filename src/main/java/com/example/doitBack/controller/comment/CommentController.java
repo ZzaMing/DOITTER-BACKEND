@@ -50,7 +50,7 @@ public class CommentController {
             @PathVariable("taskId") Long taskId,
             @PageableDefault(
                     page = 0, size = 10,
-                    sort = "createAt", direction = Sort.Direction.DESC
+                    sort = "createdAt", direction = Sort.Direction.DESC
             ) Pageable pageable) {
 
         Page<CommentResponseDTO> commentDTOPage = commentService.readList(taskId, pageable);

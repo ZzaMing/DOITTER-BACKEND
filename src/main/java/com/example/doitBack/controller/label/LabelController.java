@@ -65,7 +65,7 @@ public class LabelController {
 
     //LB-01-04 라벨 삭제
     @PreAuthorize("@projectAuthService.checkAdmin(#projectId, principal.userId)")
-    @DeleteMapping("projects/{projectId}labels/{labelId}")
+    @DeleteMapping("projects/{projectId}/labels/{labelId}")
     public ResponseEntity<ApiResponseDTO<Void>> delete(
             @PathVariable("projectId") Long projectId,
             @PathVariable("labelId") Long labelId){
