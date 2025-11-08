@@ -2,6 +2,7 @@ package com.example.doitBack.config;
 
 import com.example.doitBack.security.filter.JWTCheckFilter;
 import com.example.doitBack.security.handler.APIAccessDeniedHandler;
+import com.example.doitBack.security.handler.APIAuthenticationEntryPoint;
 import com.example.doitBack.security.handler.APILoginFailHandler;
 import com.example.doitBack.security.handler.APILoginSuccessHandler;
 import lombok.RequiredArgsConstructor;
@@ -28,6 +29,12 @@ import java.util.Arrays;
 @Slf4j
 public class SecurityConfig {
 
+    private final APIAccessDeniedHandler apiAccessDeniedHandler;
+    private final APIAuthenticationEntryPoint apiAuthenticationEntryPoint;
+    private final APILoginSuccessHandler apiLoginSuccessHandler;
+    private final APILoginFailHandler apiLoginFailHandler;
+    private final JWTCheckFilter jwtCheckFilter;
+
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
@@ -46,19 +53,28 @@ public class SecurityConfig {
 
         http.formLogin(config -> {
             config.loginPage("/api/user/login");
-            config.successHandler(new APILoginSuccessHandler());
-            config.failureHandler(new APILoginFailHandler());
+            config.successHandler(apiLoginSuccessHandler);
+            config.failureHandler(apiLoginFailHandler);
         });
 
-        http.exceptionHandling(config ->
-                config.accessDeniedHandler(new APIAccessDeniedHandler())
-        );
+        http.authorizeHttpRequests(config -> {
+            // 1. 로그인 경로는 허용
+            config.requestMatchers("/api/user/login").permitAll();
+            // 2. 그 외 모든 /api/** (또는 /rest/v1/**) 경로는 인증(JWT 검사) 필요
+            config.requestMatchers("/api/**", "/rest/v1/**").authenticated();
+            config.anyRequest().permitAll();
+        });
+
+        http.exceptionHandling(config -> {
+            config.accessDeniedHandler(apiAccessDeniedHandler);
+            config.authenticationEntryPoint(apiAuthenticationEntryPoint);
+        });
 
         http.sessionManagement(config ->
                 config.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
         );
 
-        http.addFilterBefore(new JWTCheckFilter(), UsernamePasswordAuthenticationFilter.class);
+        http.addFilterBefore(jwtCheckFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }

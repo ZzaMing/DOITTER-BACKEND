@@ -46,7 +46,7 @@ public class TaskLabelRepositoryTest {
 
         Long taskId = 99L;
 
-        List<TaskLabel> TLList = taskLabelRepository.findByTaskId(taskId);
+        List<TaskLabel> TLList = taskLabelRepository.findListByTaskId(taskId);
 
         TLList.forEach(TL -> log.info(TL.toString()));
     }
@@ -70,7 +70,7 @@ public class TaskLabelRepositoryTest {
 
         taskLabelRepository.deleteByTaskId(taskId);
 
-        List<TaskLabel> TLList = taskLabelRepository.findByTaskId(taskId);
+        List<TaskLabel> TLList = taskLabelRepository.findListByTaskId(taskId);
 
         log.info(TLList.toString());
     }

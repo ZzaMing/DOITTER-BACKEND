@@ -12,6 +12,4 @@ import lombok.NoArgsConstructor;
 public class CommentCreateDTO {
 
     private String body;
-
-    private Long authorId;
 }

@@ -9,6 +9,10 @@ import lombok.*;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
+@Table(
+        uniqueConstraints=
+        @UniqueConstraint(columnNames={"name", "project_id"})
+)
 public class Label extends BaseTimeEntity{
 
     @Id

@@ -1,5 +1,6 @@
 package com.example.doitBack.security.filter;
 
+import com.example.doitBack.dto.common.ApiResponseDTO;
 import com.example.doitBack.dto.user.UserDTO;
 import com.example.doitBack.security.jwt.JWTProvider;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -8,13 +9,16 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 import java.util.Map;
 
+@Component
 @Slf4j
 public class JWTCheckFilter extends OncePerRequestFilter {
 
@@ -83,13 +87,15 @@ public class JWTCheckFilter extends OncePerRequestFilter {
             log.error("JWT Check Error ................");
             log.error(e.getMessage());
 
-            Map<String , String> error = Map.of("error", "ERROR_ACCESS_TOKEN");
-            String jsonResponse = objectMapper.writeValueAsString(error);
+            ApiResponseDTO<Void> apiResponse = ApiResponseDTO.error(
+                    HttpStatus.FORBIDDEN.value(),
+                    "인증이 필요합니다.");
 
+            response.setStatus(HttpStatus.FORBIDDEN.value());
             response.setContentType("application/json;charset=UTF-8");
+
+            String jsonResponse = objectMapper.writeValueAsString(apiResponse);
             response.getWriter().write(jsonResponse);
         }
-
-
     }
 }

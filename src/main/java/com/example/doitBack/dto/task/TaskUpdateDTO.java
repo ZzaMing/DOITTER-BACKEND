@@ -13,8 +13,6 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 public class TaskUpdateDTO {
 
-    private Long taskId;
-
     private String title;
 
     private String description;

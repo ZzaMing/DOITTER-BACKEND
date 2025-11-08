@@ -14,6 +14,7 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 public class TaskCreateDTO {
 
+    @NotBlank(message = "태스크 제목은 필수입니다.")
     private String title;
 
     private LocalDateTime dueDate;
@@ -25,8 +26,6 @@ public class TaskCreateDTO {
     private int orderIndex;
 
     private String priority;
-
-    private Long projectId;
 
     private Long userId;
 }

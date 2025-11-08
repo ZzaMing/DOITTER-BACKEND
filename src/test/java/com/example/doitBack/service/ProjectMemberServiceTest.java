@@ -46,7 +46,7 @@ public class ProjectMemberServiceTest {
                 .memberId(7L)
                 .build();
 
-        Long resultId = projectMemberService.addMember(1L, 1L, addDTO);
+        Long resultId = projectMemberService.addMember(1L, addDTO);
 
         log.info(resultId.toString());
     }
@@ -61,7 +61,7 @@ public class ProjectMemberServiceTest {
                 .role(ProjectMember.Role.ADMIN)
                 .build();
 
-        Long changedTargetId = projectMemberService.updateRole(projectId,memberId, userId, patchDTO);
+        Long changedTargetId = projectMemberService.updateRole(projectId,memberId, patchDTO);
 
         log.info(changedTargetId.toString());
     }

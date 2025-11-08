@@ -8,6 +8,7 @@ import com.example.doitBack.service.label.LabelService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -21,21 +22,24 @@ public class LabelController {
     private final LabelService labelService;
 
     // LB-01-01 라벨 생성
+    @PreAuthorize("@projectAuthService.checkAdmin(#projectId, principal.userId)")
     @PostMapping("projects/{projectId}/labels")
-    public ResponseEntity<ApiResponseDTO<Long>> create(@PathVariable("projectId") Long projectId, @RequestBody LabelCreateDTO labelCreateDTO){
+    public ResponseEntity<ApiResponseDTO<Long>> create(
+            @PathVariable("projectId") Long projectId,
+            @RequestBody LabelCreateDTO labelCreateDTO){
 
-        labelCreateDTO.setProjectId(projectId);
+        Long labelId = labelService.create(projectId, labelCreateDTO);
 
-        Long labelId = labelService.create(labelCreateDTO);
-
-        ApiResponseDTO<Long> response = ApiResponseDTO.success("라벨 생성", labelId);
+        ApiResponseDTO<Long> response = ApiResponseDTO.success("라벨 생성 완료", labelId);
 
         return ResponseEntity.ok(response);
     }
 
     // LB-01-02 라벨 목록
+    @PreAuthorize("@projectAuthService.checkViewAccess(#projectId, principal.userId)")
     @GetMapping("projects/{projectId}/labels")
-    public ResponseEntity<ApiResponseDTO<List<LabelResponseDTO>>> readList(@PathVariable("projectId") Long projectId){
+    public ResponseEntity<ApiResponseDTO<List<LabelResponseDTO>>> readList(
+            @PathVariable("projectId") Long projectId){
 
         List<LabelResponseDTO> labelResponseDTOList = labelService.readList(projectId);
 
@@ -45,8 +49,12 @@ public class LabelController {
     }
 
     //LB-01-03 라벨 수정 // 받을값 : id값, 이름, 색
-    @PutMapping("labels/{labelId}")
-    public ResponseEntity<ApiResponseDTO<Long>> update(@PathVariable("labelId") Long labelId, @RequestBody LabelUpdateDTO labelUpdateDTO){
+    @PreAuthorize("@projectAuthService.checkAdmin(#projectId, principal.userId)")
+    @PatchMapping("projects/{projectId}/labels/{labelId}")
+    public ResponseEntity<ApiResponseDTO<Long>> update(
+            @PathVariable("projectId") Long projectId,
+            @PathVariable("labelId") Long labelId,
+            @RequestBody LabelUpdateDTO labelUpdateDTO){
 
         Long LabelId = labelService.update(labelId, labelUpdateDTO);
 
@@ -56,10 +64,13 @@ public class LabelController {
     }
 
     //LB-01-04 라벨 삭제
-    @DeleteMapping("labels/{labelId}")
-    public ResponseEntity<ApiResponseDTO<Void>> delete(@PathVariable("labelId") Long labelId){
+    @PreAuthorize("@projectAuthService.checkAdmin(#projectId, principal.userId)")
+    @DeleteMapping("projects/{projectId}labels/{labelId}")
+    public ResponseEntity<ApiResponseDTO<Void>> delete(
+            @PathVariable("projectId") Long projectId,
+            @PathVariable("labelId") Long labelId){
 
-        labelService.delete(labelId);
+        labelService.delete(projectId, labelId);
 
         ApiResponseDTO<Void> response = ApiResponseDTO.success("라벨 삭제");
 

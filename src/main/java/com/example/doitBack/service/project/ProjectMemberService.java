@@ -44,45 +44,33 @@ public class ProjectMemberService {
     public ProjectMember.Role readMyRole(Long projectId, Long userId) {
 
         return projectMemberRepository.findMyRole(projectId, userId)
-                .orElseThrow(() -> new EntityNotFoundException("프로젝트 멤버가 아닙니다."));
+                .orElseThrow(() -> new AccessDeniedException("프로젝트 멤버가 아닙니다."));
     }
 
-    public Long addMember(Long projectId, Long userId, ProjectMemberAddDTO addDTO) {
+    public Long addMember(Long projectId, ProjectMemberAddDTO addDTO) {
 
-        // [검증] Project에 User 존재하는지 확인 후 Admin인지 검증
-        ProjectMember.Role myRole = projectMemberRepository.findMyRole(projectId, userId)
-                .orElseThrow(() -> new EntityNotFoundException("프로젝트 멤버가 아닙니다."));
-
-        if (!myRole.equals(ProjectMember.Role.ADMIN)) {
-            throw new AccessDeniedException("프로젝트 ADMIN만 권한을 수정할 수 있습니다.");
-        }
-
-        User memberReference = userRepository.getReferenceById(addDTO.getMemberId());
+        // [조회] projectId 인가 단계에서 실체 확인
         Project projectReference = projectRepository.getReferenceById(projectId);
+        User user = userRepository.findById(addDTO.getMemberId())
+                .orElseThrow(EntityNotFoundException::new);
 
+        // [실행]
         ProjectMember pm = ProjectMember.builder()
                 .project(projectReference)
-                .user(memberReference)
+                .user(user)
                 .role(ProjectMember.Role.VIEWER)
                 .build();
 
         return projectMemberRepository.save(pm).getId();
     }
 
-    public Long updateRole(Long projectId, Long memberId, Long userId, ProjectMemberPatchDTO patchDTO) {
+    public Long updateRole(Long projectId, Long memberId, ProjectMemberPatchDTO patchDTO) {
 
-        // [검증] User 존재하는지 확인후 Admin인지 검증
-        ProjectMember.Role myRole = projectMemberRepository.findMyRole(projectId, userId)
-                .orElseThrow(() -> new EntityNotFoundException("프로젝트 멤버가 아닙니다."));
-
-        if (!myRole.equals(ProjectMember.Role.ADMIN)) {
-            throw new AccessDeniedException("프로젝트 ADMIN만 권한을 수정할 수 있습니다.");
-        }
-
+        // [조회]
         ProjectMember targetMember = projectMemberRepository.findByProjectIdAndMemberId(projectId, memberId)
                 .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 유저입니다."));
 
-        // [검증] 변경할 Role이 Admin이 아니고, 타깃이 Admin 일때 -> 기존의 어드민을 강등시킬때
+        // [검증] 기존의 어드민을 강등시킬때 <- 변경할 Role이 Admin이 아니고, 타깃이 Admin 일때
         if (patchDTO.getRole() != ProjectMember.Role.ADMIN && targetMember.getRole() == ProjectMember.Role.ADMIN) {
             Long adminCount = projectMemberRepository.countAdmin(projectId);
             if (adminCount == 1) {
@@ -90,20 +78,13 @@ public class ProjectMemberService {
             }
         }
 
+        // [실헹]
         targetMember.changeRole(patchDTO.getRole());
 
         return targetMember.getId();
     }
 
-    public void delete(Long projectId, Long memberId, Long userId) {
-
-        // [검증] Project에 User 존재하는지 확인 후 Admin인지 검증
-        ProjectMember.Role myRole = projectMemberRepository.findMyRole(projectId, userId)
-                .orElseThrow(() -> new EntityNotFoundException("프로젝트 멤버가 아닙니다."));
-
-        if (!myRole.equals(ProjectMember.Role.ADMIN)) {
-            throw new AccessDeniedException("프로젝트 ADMIN만 권한을 수정할 수 있습니다.");
-        }
+    public void delete(Long projectId, Long memberId) {
 
         int deletedRow = projectMemberRepository.deleteMember(projectId, memberId);
 

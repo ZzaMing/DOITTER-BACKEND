@@ -8,6 +8,7 @@ import com.example.doitBack.service.project.ProjectMemberService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
@@ -21,12 +22,13 @@ public class ProjectMemberController {
     private final ProjectMemberService projectMemberService;
 
     // AU-04-01 내 권한 조회
+    // @PreAuthorize("@projectAuthService.checkViewAccess(#projectId, #userId)") 내부 로직에서 검증하기에 불필요
     @GetMapping("projects/{projectId}/roles/me")
     public ResponseEntity<ApiResponseDTO<ProjectMember.Role>> readMyRole(
             @PathVariable Long projectId,
             @AuthenticationPrincipal(expression = "userId") Long userId) {
 
-        ProjectMember.Role role = projectMemberService.readMyRole(1L, userId);
+        ProjectMember.Role role = projectMemberService.readMyRole(projectId, userId);
 
         ApiResponseDTO<ProjectMember.Role> response = ApiResponseDTO.success("내 권한 조회", role);
 
@@ -35,14 +37,14 @@ public class ProjectMemberController {
 
     // AU-04-02 멤버추가 ( 권한 부여 )
     // 멤버 추가는 invite 실행시 실행되도록 트랜잭션 ?
+    @PreAuthorize("@projectAuthService.checkAdmin(#projectId, principal.userId)")
     @PostMapping("projects/{projectId}/members")
     public ResponseEntity<ApiResponseDTO<Long>> addMember(
             @PathVariable Long projectId,
-            @AuthenticationPrincipal(expression = "userId") Long userId,
             @RequestBody ProjectMemberAddDTO addDTO
-            ) {
+    ) {
 
-        Long resultId = projectMemberService.addMember(projectId, userId, addDTO);
+        Long resultId = projectMemberService.addMember(projectId, addDTO);
 
         ApiResponseDTO<Long> response = ApiResponseDTO.success("멤버 추가", resultId);
 
@@ -51,14 +53,14 @@ public class ProjectMemberController {
 
 
     // AU-04-03 멤버 권한 변경/제거
+    @PreAuthorize("@projectAuthService.checkAdmin(#projectId, principal.userId)")
     @PatchMapping("projects/{projectId}/members/{memberId}")
     public ResponseEntity<ApiResponseDTO<Long>> updateRole(
             @PathVariable Long projectId,
             @PathVariable Long memberId,
-            @AuthenticationPrincipal(expression = "userId") Long userId ,
             @RequestBody ProjectMemberPatchDTO patchDTO) {
 
-        Long changedMemberId = projectMemberService.updateRole(projectId, memberId, userId, patchDTO);
+        Long changedMemberId = projectMemberService.updateRole(projectId, memberId, patchDTO);
 
         ApiResponseDTO<Long> response = ApiResponseDTO.success("멤버 권한 변경", changedMemberId);
 
@@ -66,13 +68,13 @@ public class ProjectMemberController {
     }
 
     // AU-04-04 멤버 제거
+    @PreAuthorize("@projectAuthService.checkAdmin(#projectId, principal.userId)")
     @DeleteMapping("projects/{projectId}/members/{memberId}")
     public ResponseEntity<ApiResponseDTO<Void>> delete(
             @PathVariable Long projectId,
-            @PathVariable Long memberId,
-            @AuthenticationPrincipal(expression = "userId") Long userId) {
+            @PathVariable Long memberId) {
 
-        projectMemberService.delete(projectId, memberId, userId);
+        projectMemberService.delete(projectId, memberId);
 
         ApiResponseDTO<Void> response = ApiResponseDTO.success("멤버 제거");
 

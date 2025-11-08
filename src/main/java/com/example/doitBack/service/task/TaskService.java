@@ -3,6 +3,7 @@ package com.example.doitBack.service.task;
 import com.example.doitBack.domain.*;
 import com.example.doitBack.dto.label.LabelResponseDTO;
 import com.example.doitBack.dto.task.*;
+import com.example.doitBack.repository.project.ProjectMemberRepository;
 import com.example.doitBack.repository.project.ProjectRepository;
 import com.example.doitBack.repository.task.TaskLabelRepository;
 import com.example.doitBack.repository.task.TaskRepository;
@@ -12,6 +13,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,54 +31,82 @@ public class TaskService {
     private final TaskLabelRepository taskLabelRepository;
     private final ProjectRepository projectRepository;
     private final UserRepository userRepository;
+    private final ProjectMemberRepository projectMemberRepository;
 
-    public Long create(TaskCreateDTO taskCreateDTO) {
+    public Long create(Long projectId, TaskCreateDTO taskCreateDTO) {
 
-        Project projectReference = projectRepository.getReferenceById(taskCreateDTO.getProjectId());
-        User userReference = userRepository.getReferenceById(taskCreateDTO.getUserId());
+        // [조회] project은 인가 단계에서 실체 확인
+        Project projectReference = projectRepository.getReferenceById(projectId);
 
-        Task task = toDomain(taskCreateDTO, projectReference, userReference);
+        User user = userRepository.findById(taskCreateDTO.getUserId())
+                .orElseThrow(EntityNotFoundException::new);
+
+        // [실행] 상태(DOTO, DOING DONE) 중에서 가장 큰 OrderIndex 반환
+        int maxIndex = taskRepository.findMaxOrderIndex(projectId, taskCreateDTO.getState())
+                .orElse(0);
+
+        taskCreateDTO.setOrderIndex(maxIndex + 1);
+
+        Task task = toDomain(taskCreateDTO, projectReference, user);
 
         return taskRepository.save(task).getId();
     }
 
-//    public TaskCreateDTO readOne(Long taskId) {
-//
-//        Task task = taskRepository.findById(taskId).orElseThrow(() -> new EntityNotFoundException("존재하지 않는 태스크 ID: " + taskId));
-//
-//        return toDTO(task);
-//    }
+    public Long update(Long loggedInUserId, Long taskId, TaskUpdateDTO taskUpdateDTO) {
 
-    public Long update(TaskUpdateDTO taskUpdateDTO) {
-
-        Long taskId = taskUpdateDTO.getTaskId();
-        User userReference = userRepository.getReferenceById(taskUpdateDTO.getUserId());
+        // [조회]
+        User newAssignee = userRepository.findById(taskUpdateDTO.getUserId())
+                .orElseThrow(EntityNotFoundException::new);
 
         Task task = taskRepository.findById(taskId)
-                .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 태스크 ID: " + taskId));
+                .orElseThrow(EntityNotFoundException::new);
 
+        // [검증] ADMIN 이거나, Assignee 이거나
+        boolean isAdmin = isAdmin(task.getProject().getId(), loggedInUserId);
+        boolean isAssignee = task.getUser().getId().equals(loggedInUserId);
+
+        if (!isAdmin && !isAssignee) {
+            throw new AccessDeniedException("이 태스크를 수정할 권한이 없습니다.");
+        }
+
+        // [실행]
         task.changeTitle(taskUpdateDTO.getTitle());
         task.changeDueDate(taskUpdateDTO.getDueDate());
         task.changeDescription(taskUpdateDTO.getDescription());
         task.changePriority(taskUpdateDTO.getPriority());
-        task.changeUser(userReference);
+        task.changeUser(newAssignee);
 
         return task.getId();
     }
 
-    public void delete(Long taskId) {
+    public void delete(Long loggedInUserId, Long taskId) {
 
-        taskRepository.deleteById(taskId);
+        // [조회]
+        Task task = taskRepository.findById(taskId)
+                .orElseThrow(EntityNotFoundException::new);
+
+        // [검증]
+        boolean isAdmin = isAdmin(task.getProject().getId(), loggedInUserId);
+        boolean isAssignee = task.getUser().getId().equals(loggedInUserId);
+
+        if (!isAdmin && !isAssignee) {
+            throw new AccessDeniedException("권한이 없습니다.");
+        }
+
+        // [실행]
+        taskRepository.delete(task);
     }
 
     public Page<TaskResponseDTO> readPage(Long projectId, Pageable pageable) {
 
+        // [조회]
         Page<Task> taskPage = taskRepository.readPage(projectId, pageable);
 
         List<Long> taskIdList = taskPage.getContent().stream().map(Task::getId).toList();
 
         List<TaskLabel> taskLabelList = taskLabelRepository.findByTaskIdList(taskIdList);
 
+        // [실행]
         Map<Long, List<LabelResponseDTO>> labelsMap = taskLabelList.stream()
                 .collect(Collectors.groupingBy(
                         // Key: TaskId
@@ -97,10 +127,10 @@ public class TaskService {
                         )
                 ));
 
-        // 4. [최종 조립] Page<Task>를 Page<TaskResponseDTO>로 변환합니다.
+        //  [최종 조립] Page<Task>를 Page<TaskResponseDTO>로 변환
         return taskPage.map(task -> {
 
-            // 3번 Map에서 이 Task의 Label 리스트를 (DB 접근 없이) 가져옵니다.
+            // Task의 Label 리스트를 (DB 접근 없이) 가져옵니다.
             List<LabelResponseDTO> labels = labelsMap.getOrDefault(task.getId(), List.of());
 
             // Task 엔티티와 조회된 정보들로 DTO를 빌드합니다.
@@ -111,37 +141,43 @@ public class TaskService {
                     .orderIndex(task.getOrderIndex())
                     .priority(task.getPriority())
                     .dueDate(task.getDueDate())
-                    .userName(task.getUser() != null ? task.getUser().getName() : null)
-//                    .commentCnt(task.getCommentCnt()) // (Task 엔티티에 필드가 있다고 가정)
+                    .userName(task.getUser().getName())
                     .labels(labels) // [핵심] 조립된 라벨 리스트 주입
                     .build();
         });
-
-
     }
 
     public void patchState(List<TaskPatchDTO> taskPatchDTOList) {
 
+        // [조회]
         List<Long> taskIdList = taskPatchDTOList.stream().map(TaskPatchDTO::getTaskId).toList();
         List<Task> taskList = taskRepository.findAllById(taskIdList);
 
+        // [실행]
         Map<Long, Task> taskMap = taskList.stream().collect(Collectors.toMap(Task::getId, task -> task));
 
         for (TaskPatchDTO dto : taskPatchDTOList) {
 
             Task task = taskMap.get(dto.getTaskId());
 
-            task.changeState(dto.getState());
-            task.changeOrderIndex(dto.getOrderIndex());
+            if (task != null) {
+                task.changeState(dto.getState());
+                task.changeOrderIndex(dto.getOrderIndex());
+            } else {
+                throw new EntityNotFoundException();
+            }
         }
     }
 
     public TaskDetailResponseDTO getTaskWithLabels(Long taskId) {
 
+        // [조회]
         Task task = taskRepository.findById(taskId)
-                .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 태스크 ID: " + taskId));
-        List<TaskLabel> TaskLabelList = taskLabelRepository.findByTaskId(taskId);
+                .orElseThrow(EntityNotFoundException::new);
 
+        List<TaskLabel> TaskLabelList = taskLabelRepository.findListByTaskId(taskId);
+
+        // [실행]
         List<LabelResponseDTO> labelResponseDTOList = TaskLabelList.stream()
                 .map(taskLabel -> LabelResponseDTO.builder()
                         .labelId(taskLabel.getLabel().getId())
@@ -152,7 +188,7 @@ public class TaskService {
         return toDTO(task, labelResponseDTOList);
     }
 
-    public Task toDomain(TaskCreateDTO taskCreateDTO, Project projectReference, User userReference) {
+    private Task toDomain(TaskCreateDTO taskCreateDTO, Project project, User user) {
         return Task.builder()
                 .title(taskCreateDTO.getTitle())
                 .dueDate(taskCreateDTO.getDueDate())
@@ -160,25 +196,12 @@ public class TaskService {
                 .state(taskCreateDTO.getState())
                 .orderIndex(taskCreateDTO.getOrderIndex())
                 .priority(taskCreateDTO.getPriority())
-                .project(projectReference)
-                .user(userReference)
+                .project(project)
+                .user(user)
                 .build();
     }
 
-//    public TaskResponseDTO toDTO(Task task) {
-//        return TaskResponseDTO.builder()
-//                .taskId(task.getId())
-//                .title(task.getTitle())
-//                .state(task.getState())
-//                .dueDate(task.getDueDate())
-//                .state(task.getState())
-//                .orderIndex(task.getOrderIndex())
-//                .priority(task.getPriority())
-//                .userName(task.getUser().getName())
-//                .build();
-//    }
-
-    public TaskDetailResponseDTO toDTO(Task task, List<LabelResponseDTO> LabelResponseDTOList) {
+    private TaskDetailResponseDTO toDTO(Task task, List<LabelResponseDTO> LabelResponseDTOList) {
         return TaskDetailResponseDTO.builder()
                 .taskId(task.getId())
                 .title(task.getTitle())
@@ -189,6 +212,12 @@ public class TaskService {
                 .createdAt(task.getCreatedAt())
                 .labels(LabelResponseDTOList)
                 .build();
+    }
+
+    private boolean isAdmin(Long projectId, Long loggedInUserId) {
+        ProjectMember.Role myRole = projectMemberRepository.findMyRole(projectId, loggedInUserId)
+                .orElse(null);
+        return myRole == ProjectMember.Role.ADMIN;
     }
 
 }

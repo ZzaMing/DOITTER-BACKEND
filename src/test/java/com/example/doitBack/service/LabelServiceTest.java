@@ -23,13 +23,14 @@ public class LabelServiceTest {
 
         for (int i = 1; i < 20; i++) {
 
+            Long projectId = 1L;
+
             LabelCreateDTO labelCreateDTO = LabelCreateDTO.builder()
                     .name("테스트 라벨 " + i)
                     .color("#00000 " + i)
-                    .projectId(1L)
                     .build();
 
-            Long result = labelService.create(labelCreateDTO);
+            Long result = labelService.create(projectId, labelCreateDTO);
 
             log.info(result.toString());
         }
@@ -63,10 +64,10 @@ public class LabelServiceTest {
 
     @Test
     public void testDelete() {
-
+        Long projectId = 2L;
         Long labelId = 2L;
 
-        labelService.delete(labelId);
+        labelService.delete(projectId, labelId);
     }
 }
 

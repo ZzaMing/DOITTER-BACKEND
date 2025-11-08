@@ -25,13 +25,12 @@ public class CommentServiceTest {
         for(int i = 1; i < 10; i++) {
 
             Long taskId = 1L;
-
+            Long userId = 10L;
             CommentCreateDTO commentCreateDTO = CommentCreateDTO.builder()
-                    .authorId(2L)
                     .body("서비스테스트 내용입니다" + i)
                     .build();
 
-            commentService.create(taskId, commentCreateDTO);
+            commentService.create(taskId, userId, commentCreateDTO);
         }
     }
 
@@ -51,18 +50,21 @@ public class CommentServiceTest {
     public void testUpdate() {
 
         Long commentId = 1L;
+        Long userId = 10L;
         String body = "수정된 내용 입니다";
 
         CommentUpdateDTO commentUpdateDTO = CommentUpdateDTO.builder()
                 .body(body)
                 .build();
 
-        commentService.update(commentId, commentUpdateDTO);
+        commentService.update(commentId, userId, commentUpdateDTO);
     }
 
     @Test
     public void testDelete(){
 
-        commentService.delete(10L);
+        Long userId = 10L;
+
+        commentService.delete(10L, userId);
     }
 }

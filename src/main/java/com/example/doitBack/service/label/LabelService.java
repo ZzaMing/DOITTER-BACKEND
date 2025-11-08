@@ -10,6 +10,7 @@ import com.example.doitBack.repository.project.ProjectRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,10 +25,16 @@ public class LabelService {
     private final LabelRepository labelRepository;
     private final ProjectRepository projectRepository;
 
-    public Long create(LabelCreateDTO labelCreateDTO) {
+    public Long create(Long projectId, LabelCreateDTO labelCreateDTO) {
 
-        Project projectReference = projectRepository.getReferenceById(labelCreateDTO.getProjectId());
+        // [조회]
+        if (labelRepository.existsByProjectIdAndName(projectId, labelCreateDTO.getName())) {
+            throw new DataIntegrityViolationException("이미 존재하는 라벨명입니다.");
+        }
 
+        Project projectReference = projectRepository.getReferenceById(projectId);
+
+        // [실행]
         Label label = toDomain(labelCreateDTO, projectReference);
 
         return labelRepository.save(label).getId();
@@ -35,25 +42,34 @@ public class LabelService {
 
     public List<LabelResponseDTO> readList(Long projectId) {
 
+        // [조회]
         List<Label> labelList = labelRepository.findByProjectId(projectId);
 
+        // [실행]
         return labelList.stream().map(this::toDTO).toList();
     }
 
     public Long update(Long labelId, LabelUpdateDTO labelUpdateDTO) {
 
+        // [조회]
         Label label = labelRepository.findById(labelId)
-                .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 라벨 ID: " + labelId));
+                .orElseThrow(EntityNotFoundException::new);
 
+        // [실행]
         label.changeName(labelUpdateDTO.getName());
         label.changeColor(labelUpdateDTO.getColor());
 
         return label.getId();
     }
 
-    public void delete(Long labelId) {
+    public void delete(Long projectId, Long labelId) {
 
-        labelRepository.deleteById(labelId);
+        // [조회]
+        Label label = labelRepository.findByIdAndProjectId(labelId, projectId)
+                .orElseThrow(EntityNotFoundException::new);
+
+        // [실행]
+        labelRepository.delete(label);
     }
 
     public Label toDomain(LabelCreateDTO labelCreateDTO, Project project) {
@@ -67,7 +83,8 @@ public class LabelService {
     public LabelResponseDTO toDTO(Label label) {
         return LabelResponseDTO.builder()
                 .labelId(label.getId())
-                .name(label.getName()).color(label.getColor())
+                .name(label.getName())
+                .color(label.getColor())
                 .build();
     }
 }

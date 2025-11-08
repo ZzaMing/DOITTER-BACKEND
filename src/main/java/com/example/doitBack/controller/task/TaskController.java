@@ -2,15 +2,20 @@ package com.example.doitBack.controller.task;
 
 import com.example.doitBack.domain.TaskLabelId;
 import com.example.doitBack.dto.common.ApiResponseDTO;
+import com.example.doitBack.dto.label.LabelIdRequestDTO;
 import com.example.doitBack.dto.task.*;
 import com.example.doitBack.service.task.TaskLabelService;
 import com.example.doitBack.service.task.TaskService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -25,21 +30,24 @@ public class TaskController {
     private final TaskLabelService taskLabelService;
 
     //TS-01-01 태스크 생성
+    @PreAuthorize("@projectAuthService.checkWriteAccess(#projectId, principal.userId)")// principal.id 로 대체?
     @PostMapping("projects/{projectId}/tasks")
-    public ResponseEntity<ApiResponseDTO<Long>> create(@PathVariable("projectId") Long projectId, @RequestBody TaskCreateDTO taskCreateDTO) {
+    public ResponseEntity<ApiResponseDTO<Long>> create(
+            @PathVariable("projectId") Long projectId,
+            @Valid @RequestBody TaskCreateDTO taskCreateDTO) {
 
-        taskCreateDTO.setProjectId(projectId);
+        Long taskId = taskService.create(projectId, taskCreateDTO);
 
-        Long taskId = taskService.create(taskCreateDTO);
-
-        ApiResponseDTO<Long> response = ApiResponseDTO.success("테스크 생성", taskId);
+        ApiResponseDTO<Long> response = ApiResponseDTO.success("테스크 생성 완료", taskId);
 
         return ResponseEntity.ok(response);
     }
 
     //TS-01-02 태스크 상세
-    @GetMapping("tasks/{taskId}")
-    public ResponseEntity<ApiResponseDTO<TaskDetailResponseDTO>> readDetail(@PathVariable("taskId") Long taskId) {
+    @PreAuthorize("@projectAuthService.checkViewAccess(#projectId, principal.userId)")
+    @GetMapping("/projects/{projectId}/tasks/{taskId}")
+    public ResponseEntity<ApiResponseDTO<TaskDetailResponseDTO>> readDetail(
+            @PathVariable("taskId") Long taskId) {
 
         TaskDetailResponseDTO taskDTO = taskService.getTaskWithLabels(taskId);
 
@@ -49,23 +57,26 @@ public class TaskController {
     }
 
     //TS-01-03 태스크 수정
-    @PutMapping("tasks/{taskId}")
-    public ResponseEntity<ApiResponseDTO<Long>> update(@PathVariable("taskId") Long taskId, @RequestBody TaskUpdateDTO taskUpdateDTO) {
+    @PatchMapping("tasks/{taskId}")
+    public ResponseEntity<ApiResponseDTO<Long>> update(
+            @AuthenticationPrincipal(expression = "userId") Long loggedInUserId,
+            @PathVariable("taskId") Long taskId,
+            @RequestBody TaskUpdateDTO taskUpdateDTO) {
 
-        taskUpdateDTO.setTaskId(taskId);
+        Long changedTaskId = taskService.update(loggedInUserId, taskId, taskUpdateDTO);
 
-        Long changedTaskId = taskService.update(taskUpdateDTO);
-
-        ApiResponseDTO<Long> response = ApiResponseDTO.success("태스크 수정 (put)", changedTaskId);
+        ApiResponseDTO<Long> response = ApiResponseDTO.success("수정 완료", changedTaskId);
 
         return ResponseEntity.ok(response);
     }
 
     //TS-01-04 태스크 삭제
     @DeleteMapping("tasks/{taskId}")
-    public ResponseEntity<ApiResponseDTO<Void>> delete(@PathVariable("taskId") Long taskId) {
+    public ResponseEntity<ApiResponseDTO<Void>> delete(
+            @AuthenticationPrincipal(expression = "userId") Long loggedInUserId,
+            @PathVariable("taskId") Long taskId) {
 
-        taskService.delete(taskId);
+        taskService.delete(loggedInUserId, taskId);
 
         ApiResponseDTO<Void> response = ApiResponseDTO.success("태스크 삭제");
 
@@ -73,15 +84,14 @@ public class TaskController {
     }
 
     //TS-02-01 태스크 목록(칸반/보드)
+    @PreAuthorize("@projectAuthService.checkViewAccess(#projectId, principal.userId)")
     @GetMapping("projects/{projectId}/tasks")
     public ResponseEntity<ApiResponseDTO<List<TaskResponseDTO>>> readPage(
             @PathVariable("projectId") Long projectId,
             @PageableDefault(
-                    page = 0,
-                    size = 10
-                    //sort = "createdAt", // 정렬할 필드명 (Task 엔티티 기준)
-                    //direction = Sort.Direction.DESC // 정렬 방향 (최신순)
-            )Pageable pageable) {
+                    page = 0, size = 10,
+                    sort = "createdAt", direction = Sort.Direction.DESC
+            ) Pageable pageable) {
 
         Page<TaskResponseDTO> TaskDTOPage = taskService.readPage(projectId, pageable);
 
@@ -91,23 +101,30 @@ public class TaskController {
     }
 
     //TS-02-02 태스크 상태 순서 변경
-    @PatchMapping("tasks/{taskId}/status")
-    public ResponseEntity<ApiResponseDTO<Long>> updateStatus(@PathVariable("taskId") Long taskId, @RequestBody List<TaskPatchDTO> taskPatchDTOList) {
+    @PreAuthorize("@projectAuthService.checkWriteAccess(#projectId, principal.userId)")
+    @PatchMapping("projects/{projectId}/tasks/{taskId}/status")
+    public ResponseEntity<ApiResponseDTO<Long>> updateStatus(
+            @PathVariable("projectId") Long projectId,
+            @PathVariable("taskId") Long taskId,
+            @RequestBody List<TaskPatchDTO> taskPatchDTOList) {
 
         taskService.patchState(taskPatchDTOList);
 
-        ApiResponseDTO<Long> response = ApiResponseDTO.success("태스크 상태 순서 변경", taskId);
+        ApiResponseDTO<Long> response = ApiResponseDTO.success("상태 변경 완료", taskId);
 
         return ResponseEntity.ok(response);
     }
 
     // LB-01-05 태스크 라벨 세팅
-    @PostMapping("tasks/{taskId}/labels")
-    public ResponseEntity<ApiResponseDTO<List<TaskLabelId>>> setLabel(@PathVariable("taskId") Long taskId, @RequestBody List<Long> labelIdList) {
+    @PreAuthorize("@projectAuthService.checkWriteAccess(#projectId, principal.userId)")
+    @PostMapping("projects/{projectId}/tasks/{taskId}/labels")
+    public ResponseEntity<ApiResponseDTO<List<TaskLabelId>>> setLabel(
+            @PathVariable("taskId") Long taskId,
+            @RequestBody LabelIdRequestDTO labelIds) {
 
-        List<TaskLabelId> result = taskLabelService.setLabel(taskId, labelIdList);
+        List<TaskLabelId> result = taskLabelService.setLabel(taskId, labelIds);
 
-        ApiResponseDTO<List<TaskLabelId>> response = ApiResponseDTO.success("테스크 라벨 세팅 완료", result);
+        ApiResponseDTO<List<TaskLabelId>> response = ApiResponseDTO.success("라벨이 적용되었습니다.", result);
 
         return ResponseEntity.ok(response);
     }

@@ -27,6 +27,9 @@ public class TaskServiceTest {
     @Test
     public void testCreateTask() {
 
+        Long projectId = 1L;
+        Long userId = 1L;
+
         TaskCreateDTO taskCreateDTO = TaskCreateDTO.builder()
                 .title("테스트 작업")
                 .dueDate(LocalDateTime.now().plusDays(7))
@@ -34,11 +37,10 @@ public class TaskServiceTest {
                 .state("TODO")
                 .orderIndex(1)
                 .priority("HIGH")
-                .projectId(1L)
                 .userId(1L)
                 .build();
 
-        Long taskId = taskService.create(taskCreateDTO);
+        Long taskId = taskService.create(projectId, taskCreateDTO);
 
         log.info(taskId.toString());
     }
@@ -54,19 +56,22 @@ public class TaskServiceTest {
     @Test
     public void testUpdate() {
 
+        Long userId = 2L;
+        Long taskId = 2L;
+
         TaskUpdateDTO taskUpdateDTO = TaskUpdateDTO.builder()
-                .taskId(2L)
+
                 .title("수정된 작업 제목")
                 .dueDate(LocalDateTime.now().plusDays(14))
                 .description("수정된 작업 설명입니다")
                 .priority("MEDIUM")
                 .build();
 
-        Long taskId = taskService.update(taskUpdateDTO);
+        Long resultTaskId = taskService.update(userId, taskId, taskUpdateDTO);
 
 //        TaskCreateDTO changedTaskCreateDTO = taskService.readOne(taskId);
 
-        log.info(taskId.toString());
+        log.info(resultTaskId.toString());
     }
 
     @Test
@@ -98,17 +103,17 @@ public class TaskServiceTest {
 
         TaskPatchDTO taskPatchDTO1 = TaskPatchDTO.builder()
                 .taskId(1L)
-                .state("ttttt_Doing")
+                .state("DOING")
                 .orderIndex(99)
                 .build();
         TaskPatchDTO taskPatchDTO2 = TaskPatchDTO.builder()
                 .taskId(2L)
-                .state("Patched_Doing")
+                .state("DOING")
                 .orderIndex(100)
                 .build();
         TaskPatchDTO taskPatchDTO3 = TaskPatchDTO.builder()
                 .taskId(3L)
-                .state("Patched_Doing")
+                .state("DOING")
                 .orderIndex(101)
                 .build();
         List<TaskPatchDTO> taskPatchDTOList = List.of(taskPatchDTO1, taskPatchDTO2, taskPatchDTO3);

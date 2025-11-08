@@ -14,6 +14,4 @@ public class LabelCreateDTO {
     private String name;
 
     private String color;
-
-    private Long projectId;
 }
