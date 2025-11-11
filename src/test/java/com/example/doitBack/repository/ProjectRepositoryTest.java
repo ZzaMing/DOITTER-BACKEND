@@ -1,6 +1,6 @@
 package com.example.doitBack.repository;
 
-import com.example.doitBack.domain.Project;
+import com.example.doitBack.domain.project.Project;
 import com.example.doitBack.repository.project.ProjectRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;

@@ -1,4 +1,4 @@
-package com.example.doitBack.domain;
+package com.example.doitBack.domain.project;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;

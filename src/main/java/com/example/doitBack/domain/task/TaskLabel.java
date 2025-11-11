@@ -1,7 +1,11 @@
-package com.example.doitBack.domain;
+package com.example.doitBack.domain.task;
 
+import com.example.doitBack.domain.common.BaseTimeEntity;
+import com.example.doitBack.domain.label.Label;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 
 
 @Entity
@@ -17,20 +21,19 @@ public class TaskLabel extends BaseTimeEntity {
     @MapsId("taskId")
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "task_id")
+    @OnDelete(action = OnDeleteAction.CASCADE)
     private Task task;
 
     @MapsId("labelId")
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "label_id")
+    @OnDelete(action = OnDeleteAction.CASCADE)
     private Label label;
 
     @Builder
     public TaskLabel(Task task, Label label) {
         this.task = task;
         this.label = label;
-        this.id = TaskLabelId.builder()
-                .taskId(task.getId())
-                .labelId(label.getId())
-                .build();
+        this.id = new TaskLabelId();
     }
 }

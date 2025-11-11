@@ -1,9 +1,6 @@
-package com.example.doitBack.domain;
+package com.example.doitBack.domain.task;
 
 import jakarta.persistence.Embeddable;
-import jakarta.persistence.FetchType;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
 import lombok.*;
 
 import java.io.Serializable;

@@ -1,7 +1,7 @@
 package com.example.doitBack.repository;
 
-import com.example.doitBack.domain.Label;
-import com.example.doitBack.domain.Project;
+import com.example.doitBack.domain.label.Label;
+import com.example.doitBack.domain.project.Project;
 import com.example.doitBack.repository.label.LabelRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;

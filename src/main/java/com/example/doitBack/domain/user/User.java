@@ -1,4 +1,4 @@
-package com.example.doitBack.domain;
+package com.example.doitBack.domain.user;
 
 import jakarta.persistence.*;
 import lombok.*;
@@ -17,10 +17,13 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(nullable = false)
     private String email;
 
+    @Column(nullable = false)
     private String password;
 
+    @Column(nullable = false)
     private String name;
 
     @Enumerated(EnumType.STRING)

@@ -1,5 +1,7 @@
 package com.example.doitBack.service;
 
+import com.example.doitBack.domain.task.TaskPriority;
+import com.example.doitBack.domain.task.TaskState;
 import com.example.doitBack.dto.task.*;
 import com.example.doitBack.repository.task.TaskRepository;
 import com.example.doitBack.service.task.TaskService;
@@ -34,9 +36,9 @@ public class TaskServiceTest {
                 .title("테스트 작업")
                 .dueDate(LocalDateTime.now().plusDays(7))
                 .description("테스트용 작업 설명입니다")
-                .state("TODO")
+                .state(TaskState.TODO)
                 .orderIndex(1)
-                .priority("HIGH")
+                .priority(TaskPriority.HIGH)
                 .userId(1L)
                 .build();
 
@@ -64,7 +66,7 @@ public class TaskServiceTest {
                 .title("수정된 작업 제목")
                 .dueDate(LocalDateTime.now().plusDays(14))
                 .description("수정된 작업 설명입니다")
-                .priority("MEDIUM")
+                .priority(TaskPriority.MEDIUM)
                 .build();
 
         Long resultTaskId = taskService.update(userId, taskId, taskUpdateDTO);
@@ -103,17 +105,17 @@ public class TaskServiceTest {
 
         TaskPatchDTO taskPatchDTO1 = TaskPatchDTO.builder()
                 .taskId(1L)
-                .state("DOING")
+                .state(TaskState.DOING)
                 .orderIndex(99)
                 .build();
         TaskPatchDTO taskPatchDTO2 = TaskPatchDTO.builder()
                 .taskId(2L)
-                .state("DOING")
+                .state(TaskState.DOING)
                 .orderIndex(100)
                 .build();
         TaskPatchDTO taskPatchDTO3 = TaskPatchDTO.builder()
                 .taskId(3L)
-                .state("DOING")
+                .state(TaskState.DOING)
                 .orderIndex(101)
                 .build();
         List<TaskPatchDTO> taskPatchDTOList = List.of(taskPatchDTO1, taskPatchDTO2, taskPatchDTO3);

@@ -5,6 +5,7 @@ import com.example.doitBack.dto.comment.CommentCreateDTO;
 import com.example.doitBack.dto.comment.CommentResponseDTO;
 import com.example.doitBack.dto.comment.CommentUpdateDTO;
 import com.example.doitBack.service.comment.CommentService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -33,7 +34,7 @@ public class CommentController {
             @AuthenticationPrincipal(expression = "userId") Long loggedInUserId,
             @PathVariable Long projectId,
             @PathVariable Long taskId,
-            @RequestBody CommentCreateDTO commentCreateDTO) {
+            @Valid @RequestBody CommentCreateDTO commentCreateDTO) {
 
         Long CommentId = commentService.create(loggedInUserId, taskId, commentCreateDTO);
 
@@ -65,7 +66,7 @@ public class CommentController {
     public ResponseEntity<ApiResponseDTO<Long>> update(
             @AuthenticationPrincipal(expression = "userId") Long loggedInUserId,
             @PathVariable("commentId") Long commentId,
-            @RequestBody CommentUpdateDTO commentUpdateDTO) {
+            @Valid @RequestBody CommentUpdateDTO commentUpdateDTO) {
 
         Long changedCommentId = commentService.update(loggedInUserId, commentId, commentUpdateDTO);
 

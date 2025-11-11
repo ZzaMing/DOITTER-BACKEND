@@ -1,8 +1,10 @@
 package com.example.doitBack.repository;
 
-import com.example.doitBack.domain.Project;
-import com.example.doitBack.domain.Task;
-import com.example.doitBack.domain.User;
+import com.example.doitBack.domain.project.Project;
+import com.example.doitBack.domain.task.Task;
+import com.example.doitBack.domain.task.TaskPriority;
+import com.example.doitBack.domain.task.TaskState;
+import com.example.doitBack.domain.user.User;
 import com.example.doitBack.repository.task.TaskRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
@@ -69,8 +71,8 @@ public class TaskRepositoryTest {
                 "불필요한 코드를 제거합니다"
         };
 
-        String[] states = {"TODO", "IN_PROGRESS", "DONE", "PENDING"};
-        String[] priorities = {"HIGH", "MEDIUM", "LOW"};
+        TaskState[] states = {TaskState.TODO, TaskState.DOING, TaskState.DONE};
+        TaskPriority[] priorities = {TaskPriority.LOW, TaskPriority.MEDIUM, TaskPriority.HIGH};
 
         for (int i = 0; i < 30; i++) {
 

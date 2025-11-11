@@ -1,7 +1,7 @@
 package com.example.doitBack.service.label;
 
-import com.example.doitBack.domain.Label;
-import com.example.doitBack.domain.Project;
+import com.example.doitBack.domain.label.Label;
+import com.example.doitBack.domain.project.Project;
 import com.example.doitBack.dto.label.LabelCreateDTO;
 import com.example.doitBack.dto.label.LabelResponseDTO;
 import com.example.doitBack.dto.label.LabelUpdateDTO;

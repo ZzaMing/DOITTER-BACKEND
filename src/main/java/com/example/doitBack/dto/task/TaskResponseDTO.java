@@ -1,5 +1,7 @@
 package com.example.doitBack.dto.task;
 
+import com.example.doitBack.domain.task.TaskPriority;
+import com.example.doitBack.domain.task.TaskState;
 import com.example.doitBack.dto.label.LabelResponseDTO;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -20,17 +22,15 @@ public class TaskResponseDTO {
 
     private String title;
 
-    private String state;
+    private TaskState state;
 
     private int orderIndex;
 
-    private String priority;
+    private TaskPriority priority;
 
     private LocalDateTime dueDate;
 
     private String userName;
-
-//    private Long commentCnt;
 
     @Builder.Default
     private List<LabelResponseDTO> labels =  new ArrayList<>();

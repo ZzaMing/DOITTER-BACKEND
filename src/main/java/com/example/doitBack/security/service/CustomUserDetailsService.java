@@ -1,6 +1,6 @@
 package com.example.doitBack.security.service;
 
-import com.example.doitBack.domain.User;
+import com.example.doitBack.domain.user.User;
 import com.example.doitBack.dto.user.UserDTO;
 import com.example.doitBack.repository.user.UserRepository;
 import lombok.RequiredArgsConstructor;

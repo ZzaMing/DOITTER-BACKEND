@@ -1,8 +1,9 @@
 package com.example.doitBack.service.project;
 
-import com.example.doitBack.domain.Project;
-import com.example.doitBack.domain.ProjectMember;
-import com.example.doitBack.domain.User;
+import com.example.doitBack.domain.project.Project;
+import com.example.doitBack.domain.project.ProjectMember;
+import com.example.doitBack.domain.project.ProjectRole;
+import com.example.doitBack.domain.user.User;
 import com.example.doitBack.dto.project.ProjectMemberAddDTO;
 import com.example.doitBack.dto.project.ProjectMemberPatchDTO;
 import com.example.doitBack.repository.project.ProjectMemberRepository;
@@ -34,14 +35,14 @@ public class ProjectMemberService {
         ProjectMember projectMember = ProjectMember.builder()
                 .user(userReference)
                 .project(project)
-                .role(ProjectMember.Role.ADMIN)
+                .role(ProjectRole.ADMIN)
                 .joinedAt(LocalDateTime.now())
                 .build();
 
         projectMemberRepository.save(projectMember);
     }
 
-    public ProjectMember.Role readMyRole(Long projectId, Long userId) {
+    public ProjectRole readMyRole(Long projectId, Long userId) {
 
         return projectMemberRepository.findMyRole(projectId, userId)
                 .orElseThrow(() -> new AccessDeniedException("프로젝트 멤버가 아닙니다."));
@@ -58,7 +59,7 @@ public class ProjectMemberService {
         ProjectMember pm = ProjectMember.builder()
                 .project(projectReference)
                 .user(user)
-                .role(ProjectMember.Role.VIEWER)
+                .role(ProjectRole.VIEWER)
                 .build();
 
         return projectMemberRepository.save(pm).getId();
@@ -71,7 +72,7 @@ public class ProjectMemberService {
                 .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 유저입니다."));
 
         // [검증] 기존의 어드민을 강등시킬때 <- 변경할 Role이 Admin이 아니고, 타깃이 Admin 일때
-        if (patchDTO.getRole() != ProjectMember.Role.ADMIN && targetMember.getRole() == ProjectMember.Role.ADMIN) {
+        if (patchDTO.getRole() != ProjectRole.ADMIN && targetMember.getRole() == ProjectRole.ADMIN) {
             Long adminCount = projectMemberRepository.countAdmin(projectId);
             if (adminCount == 1) {
                 throw new IllegalArgumentException("프로젝트에 최소한 한명의 ADMIN이 필요합니다.");

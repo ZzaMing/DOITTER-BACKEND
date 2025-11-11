@@ -1,9 +1,10 @@
 package com.example.doitBack.service.comment;
 
-import com.example.doitBack.domain.Comment;
-import com.example.doitBack.domain.ProjectMember;
-import com.example.doitBack.domain.Task;
-import com.example.doitBack.domain.User;
+import com.example.doitBack.domain.comment.Comment;
+import com.example.doitBack.domain.project.ProjectMember;
+import com.example.doitBack.domain.project.ProjectRole;
+import com.example.doitBack.domain.task.Task;
+import com.example.doitBack.domain.user.User;
 import com.example.doitBack.dto.comment.CommentCreateDTO;
 import com.example.doitBack.dto.comment.CommentResponseDTO;
 import com.example.doitBack.dto.comment.CommentUpdateDTO;
@@ -109,8 +110,8 @@ public class CommentService {
     }
 
     private boolean isAdmin(Long projectId, Long loggedInUserId) {
-        ProjectMember.Role myRole = projectMemberRepository.findMyRole(projectId, loggedInUserId)
+        ProjectRole myRole = projectMemberRepository.findMyRole(projectId, loggedInUserId)
                 .orElse(null);
-        return myRole == ProjectMember.Role.ADMIN;
+        return myRole == ProjectRole.ADMIN;
     }
 }

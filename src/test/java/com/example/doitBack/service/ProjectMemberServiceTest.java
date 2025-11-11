@@ -1,7 +1,8 @@
 package com.example.doitBack.service;
 
-import com.example.doitBack.domain.Project;
-import com.example.doitBack.domain.ProjectMember;
+import com.example.doitBack.domain.project.Project;
+import com.example.doitBack.domain.project.ProjectMember;
+import com.example.doitBack.domain.project.ProjectRole;
 import com.example.doitBack.dto.project.ProjectMemberAddDTO;
 import com.example.doitBack.dto.project.ProjectMemberPatchDTO;
 import com.example.doitBack.service.project.ProjectMemberService;
@@ -32,7 +33,7 @@ public class ProjectMemberServiceTest {
         Long projectId = 1L;
         Long userId = 1L;
 
-        ProjectMember.Role role = projectMemberService.readMyRole(projectId, userId);
+        ProjectRole role = projectMemberService.readMyRole(projectId, userId);
 
         log.info(role.toString());
     }
@@ -58,7 +59,7 @@ public class ProjectMemberServiceTest {
         Long userId = 2L; // 주체
         Long memberId = 3L; // 타겟
         ProjectMemberPatchDTO patchDTO = ProjectMemberPatchDTO.builder()
-                .role(ProjectMember.Role.ADMIN)
+                .role(ProjectRole.ADMIN)
                 .build();
 
         Long changedTargetId = projectMemberService.updateRole(projectId,memberId, patchDTO);

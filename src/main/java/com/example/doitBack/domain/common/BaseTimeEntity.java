@@ -1,4 +1,4 @@
-package com.example.doitBack.domain;
+package com.example.doitBack.domain.common;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.EntityListeners;

@@ -1,6 +1,6 @@
 package com.example.doitBack.repository.project;
 
-import com.example.doitBack.domain.Project;
+import com.example.doitBack.domain.project.Project;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface ProjectRepository extends JpaRepository<Project, Long> {

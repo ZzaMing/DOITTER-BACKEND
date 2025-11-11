@@ -1,8 +1,9 @@
 package com.example.doitBack.repository;
 
-import com.example.doitBack.domain.Project;
-import com.example.doitBack.domain.ProjectMember;
-import com.example.doitBack.domain.User;
+import com.example.doitBack.domain.project.Project;
+import com.example.doitBack.domain.project.ProjectMember;
+import com.example.doitBack.domain.project.ProjectRole;
+import com.example.doitBack.domain.user.User;
 import com.example.doitBack.repository.project.ProjectMemberRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
@@ -24,7 +25,7 @@ public class ProjectMemberRepositoryTest {
 //        Project project = Project.builder().id(1L).build();
 //        User user = User.builder().id(1L).build();
 //        ProjectMember projectMember = ProjectMember.builder()
-//                .role(ProjectMember.Role.ADMIN)
+//                .role(ProjectRole.ADMIN)
 //                .project(project)
 //                .user(user)
 //                .build();
@@ -37,14 +38,14 @@ public class ProjectMemberRepositoryTest {
                 User user = User.builder().id((long) j).build();
 
                 // Role을 순환적으로 할당
-                ProjectMember.Role role;
+                ProjectRole role;
                 int roleIndex = (i + j) % 3;
                 if (roleIndex == 0) {
-                    role = ProjectMember.Role.ADMIN;
+                    role = ProjectRole.ADMIN;
                 } else if (roleIndex == 1) {
-                    role = ProjectMember.Role.MEMBER;
+                    role = ProjectRole.MEMBER;
                 } else {
-                    role = ProjectMember.Role.VIEWER;
+                    role = ProjectRole.VIEWER;
                 }
 
                 ProjectMember projectMember = ProjectMember.builder()
@@ -65,7 +66,7 @@ public class ProjectMemberRepositoryTest {
         Long projectId = 1L;
         Long userId = 1L;
 
-        ProjectMember.Role role = projectMemberRepository.findMyRole(1L, 1L)
+        ProjectRole role = projectMemberRepository.findMyRole(1L, 1L)
                 .orElseThrow();
 
         log.info(role.toString());

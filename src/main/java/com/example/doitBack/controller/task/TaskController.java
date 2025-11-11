@@ -1,6 +1,6 @@
 package com.example.doitBack.controller.task;
 
-import com.example.doitBack.domain.TaskLabelId;
+import com.example.doitBack.domain.task.TaskLabelId;
 import com.example.doitBack.dto.common.ApiResponseDTO;
 import com.example.doitBack.dto.label.LabelIdRequestDTO;
 import com.example.doitBack.dto.task.*;
@@ -62,7 +62,7 @@ public class TaskController {
     public ResponseEntity<ApiResponseDTO<Long>> update(
             @AuthenticationPrincipal(expression = "userId") Long loggedInUserId,
             @PathVariable("taskId") Long taskId,
-            @RequestBody TaskUpdateDTO taskUpdateDTO) {
+            @Valid @RequestBody TaskUpdateDTO taskUpdateDTO) {
 
         Long changedTaskId = taskService.update(loggedInUserId, taskId, taskUpdateDTO);
 
@@ -106,7 +106,7 @@ public class TaskController {
     @PatchMapping("projects/{projectId}/tasks/status")
     public ResponseEntity<ApiResponseDTO<Void>> updateStatus(
             @PathVariable("projectId") Long projectId,
-            @RequestBody List<TaskPatchDTO> taskPatchDTOList) {
+            @Valid @RequestBody List<TaskPatchDTO> taskPatchDTOList) {
 
         taskService.patchState(taskPatchDTOList);
 

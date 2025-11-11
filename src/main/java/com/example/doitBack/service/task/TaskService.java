@@ -1,6 +1,12 @@
 package com.example.doitBack.service.task;
 
-import com.example.doitBack.domain.*;
+import com.example.doitBack.domain.label.Label;
+import com.example.doitBack.domain.project.Project;
+import com.example.doitBack.domain.project.ProjectMember;
+import com.example.doitBack.domain.project.ProjectRole;
+import com.example.doitBack.domain.task.Task;
+import com.example.doitBack.domain.task.TaskLabel;
+import com.example.doitBack.domain.user.User;
 import com.example.doitBack.dto.label.LabelResponseDTO;
 import com.example.doitBack.dto.task.*;
 import com.example.doitBack.repository.project.ProjectMemberRepository;
@@ -215,9 +221,9 @@ public class TaskService {
     }
 
     private boolean isAdmin(Long projectId, Long loggedInUserId) {
-        ProjectMember.Role myRole = projectMemberRepository.findMyRole(projectId, loggedInUserId)
+        ProjectRole myRole = projectMemberRepository.findMyRole(projectId, loggedInUserId)
                 .orElse(null);
-        return myRole == ProjectMember.Role.ADMIN;
+        return myRole == ProjectRole.ADMIN;
     }
 
 }

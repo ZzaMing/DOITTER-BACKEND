@@ -1,9 +1,9 @@
 package com.example.doitBack.service.task;
 
-import com.example.doitBack.domain.Label;
-import com.example.doitBack.domain.Task;
-import com.example.doitBack.domain.TaskLabel;
-import com.example.doitBack.domain.TaskLabelId;
+import com.example.doitBack.domain.label.Label;
+import com.example.doitBack.domain.task.Task;
+import com.example.doitBack.domain.task.TaskLabel;
+import com.example.doitBack.domain.task.TaskLabelId;
 import com.example.doitBack.dto.label.LabelIdRequestDTO;
 import com.example.doitBack.repository.label.LabelRepository;
 import com.example.doitBack.repository.task.TaskLabelRepository;

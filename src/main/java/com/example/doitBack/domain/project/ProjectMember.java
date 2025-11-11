@@ -1,7 +1,11 @@
-package com.example.doitBack.domain;
+package com.example.doitBack.domain.project;
 
+import com.example.doitBack.domain.user.User;
+import com.example.doitBack.domain.common.BaseTimeEntity;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 
 
 import java.time.LocalDateTime;
@@ -23,22 +27,20 @@ public class ProjectMember extends BaseTimeEntity {
     private Long id;
 
     @Enumerated(EnumType.STRING)
-    private Role role;
+    @Column(nullable = false)
+    private ProjectRole role;
 
     // BaseTimeEntity의 createdAt은 초대시간
     private LocalDateTime joinedAt;
 
     @ManyToOne(fetch = FetchType.LAZY)
+    @OnDelete(action = OnDeleteAction.CASCADE)
     private Project project;
 
     @ManyToOne(fetch = FetchType.LAZY)
     private User user;
 
-    public enum Role {
-        VIEWER, MEMBER, ADMIN;
-    }
-
-    public void changeRole(Role role) {
+    public void changeRole(ProjectRole role) {
         this.role = role;
     }
 }

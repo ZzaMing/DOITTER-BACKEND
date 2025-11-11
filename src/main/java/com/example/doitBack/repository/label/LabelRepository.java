@@ -1,6 +1,6 @@
 package com.example.doitBack.repository.label;
 
-import com.example.doitBack.domain.Label;
+import com.example.doitBack.domain.label.Label;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 

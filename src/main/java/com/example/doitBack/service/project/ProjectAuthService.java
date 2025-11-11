@@ -1,7 +1,7 @@
 package com.example.doitBack.service.project;
 
-import com.example.doitBack.domain.ProjectMember;
-import com.example.doitBack.repository.comment.CommentRepository;
+import com.example.doitBack.domain.project.ProjectMember;
+import com.example.doitBack.domain.project.ProjectRole;
 import com.example.doitBack.repository.project.ProjectMemberRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -30,9 +30,9 @@ public class ProjectAuthService {
      * [MEMBER 이상] 쓰기 권한(MEMBER, ADMIN) 확인
      */
     public void checkWriteAccess(Long projectId, Long userId) {
-        ProjectMember.Role myRole = getMyRoleOrThrow(projectId, userId);
+        ProjectRole myRole = getMyRoleOrThrow(projectId, userId);
 
-        if (myRole == ProjectMember.Role.VIEWER) {
+        if (myRole == ProjectRole.VIEWER) {
             throw new AccessDeniedException("읽기 전용(VIEWER) 권한으로는 이 작업을 수행할 수 없습니다.");
         }
     }
@@ -41,9 +41,9 @@ public class ProjectAuthService {
      * [ADMIN 전용] 관리자(ADMIN) 확인
      */
     public void checkAdmin(Long projectId, Long userId) {
-        ProjectMember.Role myRole = getMyRoleOrThrow(projectId, userId);
+        ProjectRole myRole = getMyRoleOrThrow(projectId, userId);
 
-        if (myRole != ProjectMember.Role.ADMIN) {
+        if (myRole != ProjectRole.ADMIN) {
             throw new AccessDeniedException("프로젝트 ADMIN만 작업을 수행할 수 있습니다.");
         }
     }
@@ -51,7 +51,7 @@ public class ProjectAuthService {
     /**
      * Role을 조회하고, 멤버가 아니면 403 예외 발생
      */
-    private ProjectMember.Role getMyRoleOrThrow(Long projectId, Long userId) {
+    private ProjectRole getMyRoleOrThrow(Long projectId, Long userId) {
 
         log.info("{} {}", projectId, userId);
 

@@ -1,6 +1,6 @@
 package com.example.doitBack.repository.user;
 
-import com.example.doitBack.domain.User;
+import com.example.doitBack.domain.user.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 

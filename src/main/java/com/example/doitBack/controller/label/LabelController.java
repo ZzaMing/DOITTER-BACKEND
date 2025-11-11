@@ -5,6 +5,7 @@ import com.example.doitBack.dto.label.LabelCreateDTO;
 import com.example.doitBack.dto.label.LabelResponseDTO;
 import com.example.doitBack.dto.label.LabelUpdateDTO;
 import com.example.doitBack.service.label.LabelService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
@@ -26,7 +27,7 @@ public class LabelController {
     @PostMapping("projects/{projectId}/labels")
     public ResponseEntity<ApiResponseDTO<Long>> create(
             @PathVariable("projectId") Long projectId,
-            @RequestBody LabelCreateDTO labelCreateDTO){
+            @Valid @RequestBody LabelCreateDTO labelCreateDTO){
 
         Long labelId = labelService.create(projectId, labelCreateDTO);
 
@@ -54,7 +55,7 @@ public class LabelController {
     public ResponseEntity<ApiResponseDTO<Long>> update(
             @PathVariable("projectId") Long projectId,
             @PathVariable("labelId") Long labelId,
-            @RequestBody LabelUpdateDTO labelUpdateDTO){
+            @Valid @RequestBody LabelUpdateDTO labelUpdateDTO){
 
         Long LabelId = labelService.update(labelId, labelUpdateDTO);
 

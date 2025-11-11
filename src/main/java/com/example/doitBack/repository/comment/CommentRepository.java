@@ -1,6 +1,6 @@
 package com.example.doitBack.repository.comment;
 
-import com.example.doitBack.domain.Comment;
+import com.example.doitBack.domain.comment.Comment;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;

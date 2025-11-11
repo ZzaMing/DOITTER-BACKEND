@@ -1,10 +1,12 @@
 package com.example.doitBack.controller.project;
 
-import com.example.doitBack.domain.ProjectMember;
+import com.example.doitBack.domain.project.ProjectMember;
+import com.example.doitBack.domain.project.ProjectRole;
 import com.example.doitBack.dto.common.ApiResponseDTO;
 import com.example.doitBack.dto.project.ProjectMemberAddDTO;
 import com.example.doitBack.dto.project.ProjectMemberPatchDTO;
 import com.example.doitBack.service.project.ProjectMemberService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
@@ -24,13 +26,13 @@ public class ProjectMemberController {
     // AU-04-01 내 권한 조회
     // @PreAuthorize("@projectAuthService.checkViewAccess(#projectId, #userId)") 내부 로직에서 검증하기에 불필요
     @GetMapping("projects/{projectId}/roles/me")
-    public ResponseEntity<ApiResponseDTO<ProjectMember.Role>> readMyRole(
+    public ResponseEntity<ApiResponseDTO<ProjectRole>> readMyRole(
             @PathVariable Long projectId,
             @AuthenticationPrincipal(expression = "userId") Long userId) {
 
-        ProjectMember.Role role = projectMemberService.readMyRole(projectId, userId);
+        ProjectRole role = projectMemberService.readMyRole(projectId, userId);
 
-        ApiResponseDTO<ProjectMember.Role> response = ApiResponseDTO.success("내 권한 조회", role);
+        ApiResponseDTO<ProjectRole> response = ApiResponseDTO.success("내 권한 조회", role);
 
         return ResponseEntity.ok(response);
     }
@@ -41,7 +43,7 @@ public class ProjectMemberController {
     @PostMapping("projects/{projectId}/members")
     public ResponseEntity<ApiResponseDTO<Long>> addMember(
             @PathVariable Long projectId,
-            @RequestBody ProjectMemberAddDTO addDTO
+            @Valid @RequestBody ProjectMemberAddDTO addDTO
     ) {
 
         Long resultId = projectMemberService.addMember(projectId, addDTO);
@@ -58,7 +60,7 @@ public class ProjectMemberController {
     public ResponseEntity<ApiResponseDTO<Long>> updateRole(
             @PathVariable Long projectId,
             @PathVariable Long memberId,
-            @RequestBody ProjectMemberPatchDTO patchDTO) {
+            @Valid @RequestBody ProjectMemberPatchDTO patchDTO) {
 
         Long changedMemberId = projectMemberService.updateRole(projectId, memberId, patchDTO);
 

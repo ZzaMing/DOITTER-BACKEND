@@ -1,7 +1,7 @@
 package com.example.doitBack.repository.task;
 
-import com.example.doitBack.domain.TaskLabel;
-import com.example.doitBack.domain.TaskLabelId;
+import com.example.doitBack.domain.task.TaskLabel;
+import com.example.doitBack.domain.task.TaskLabelId;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
