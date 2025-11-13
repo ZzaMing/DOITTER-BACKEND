@@ -9,6 +9,7 @@ import lombok.*;
 @ToString
 @NoArgsConstructor
 @AllArgsConstructor
+@Table(name = "`user`")
 public class User {
 
     // 해당 파일은 임시파일임으로 병합시 무시해주세요.

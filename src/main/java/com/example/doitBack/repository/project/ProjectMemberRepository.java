@@ -22,6 +22,4 @@ public interface ProjectMemberRepository extends JpaRepository<ProjectMember, Lo
     @Modifying // 실행된 행 개수를 반환할 수 있음
     @Query("DELETE FROM ProjectMember pm WHERE pm.project.id = :projectId AND pm.user.id = :memberId")
     int deleteMember(Long projectId, Long memberId);
-
-    boolean existsByProjectIdAndUserId(Long projectId, Long loggedInUserId);
 }

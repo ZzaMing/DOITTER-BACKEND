@@ -12,8 +12,6 @@ import java.util.List;
 
 public interface TaskLabelRepository extends JpaRepository<TaskLabel, TaskLabelId> {
 
-//    List<TaskLabel> findByTaskId(Long taskId);
-
     @EntityGraph(attributePaths = {"label"})
     @Query("SELECT tl FROM TaskLabel tl WHERE tl.task.id = :taskId")
     List<TaskLabel> findListByTaskId(@Param("taskId") Long taskId);

@@ -1,4 +1,4 @@
-package com.example.doitBack.repository;
+package com.example.doitBack.repository.stub;
 
 import com.example.doitBack.domain.project.Project;
 import com.example.doitBack.repository.project.ProjectRepository;
