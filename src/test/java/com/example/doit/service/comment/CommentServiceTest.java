@@ -84,8 +84,10 @@ class CommentServiceTest {
                 .build();
         ReflectionTestUtils.setField(mockComment, "id", commentId);
         // ⭐️ 'isEdited' 검증을 위해 생성/수정 시간 설정
-        ReflectionTestUtils.setField(mockComment, "createdAt", LocalDateTime.now().minusDays(1));
-        ReflectionTestUtils.setField(mockComment, "updatedAt", LocalDateTime.now().minusDays(1));
+        LocalDateTime timeStamp = LocalDateTime.now().minusDays(1);
+
+        ReflectionTestUtils.setField(mockComment, "createdAt", timeStamp);
+        ReflectionTestUtils.setField(mockComment, "updatedAt", timeStamp);
     }
 
     @Test
