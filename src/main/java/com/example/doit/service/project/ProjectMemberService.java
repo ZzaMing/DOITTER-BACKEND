@@ -87,10 +87,19 @@ public class ProjectMemberService {
 
     public void delete(Long projectId, Long memberId) {
 
-        int deletedRow = projectMemberRepository.deleteMember(projectId, memberId);
+        // [조회]
+        ProjectMember targetMember = projectMemberRepository.findByProjectIdAndMemberId(projectId, memberId)
+                .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 멤버입니다."));
 
-        if( deletedRow == 0){
-            throw new EntityNotFoundException("존재하지 않는 멤버입니다.");
+        // [검증] 삭제 대상이 ADMIN 일때
+        if (targetMember.getRole() == ProjectRole.ADMIN) {
+            Long adminCount = projectMemberRepository.countAdmin(projectId);
+            if (adminCount == 1) {
+                throw new IllegalArgumentException("프로젝트에 최소한 한명의 ADMIN이 필요합니다.");
+            }
         }
+
+        // [실행]
+        projectMemberRepository.delete(targetMember);
     }
 }
