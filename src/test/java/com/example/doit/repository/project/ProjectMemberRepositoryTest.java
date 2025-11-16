@@ -121,26 +121,4 @@ public class ProjectMemberRepositoryTest {
         assertThat(adminCountP1).isEqualTo(1L);
         assertThat(adminCountP2).isEqualTo(0L);
     }
-
-    @Test
-    @DisplayName("deleteMember: projectId와 userId로 멤버를 삭제하고, 삭제된 행의 수를 반환한다")
-    void testDeleteMember() {
-        // Given (준비): Project 1에는 2명의 멤버가 있음 (Admin, Member)
-        long initialCount = projectMemberRepository.count(); // (총 3개)
-        assertThat(projectMemberRepository.findMyRole(savedProject1.getId(), savedMemberUser.getId())).isPresent();
-
-        // When (실행): Project 1에서 'MemberUser'를 삭제
-        int deletedRows = projectMemberRepository.deleteMember(savedProject1.getId(), savedMemberUser.getId());
-
-        // When (실행): 존재하지 않는 멤버 삭제 시도
-        int zeroRows = projectMemberRepository.deleteMember(savedProject1.getId(), savedNonMemberUser.getId());
-
-        // Then (검증)
-        assertThat(deletedRows).isEqualTo(1); // 1행 삭제
-        assertThat(zeroRows).isEqualTo(0);    // 0행 삭제
-
-        // Then (DB 검증): 실제로 삭제되었는지 확인 (총 2개 남음)
-        assertThat(projectMemberRepository.count()).isEqualTo(initialCount - 1);
-        assertThat(projectMemberRepository.findMyRole(savedProject1.getId(), savedMemberUser.getId())).isEmpty();
-    }
 }

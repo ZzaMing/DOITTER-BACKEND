@@ -44,11 +44,15 @@ class ProjectMemberServiceTest {
 
     // --- 테스트용 공통 더미 데이터 ---
     private User mockUser;
+    private User mockMemberUser;
     private Project mockProject;
     private ProjectMember mockAdminMember;
+    private ProjectMember mockMemberMember;
     private final Long projectId = 1L;
     private final Long userId = 10L;
-    private final Long memberId = 100L; // ProjectMember의 ID
+    private final Long memberUserId = 10L;
+    private final Long adminMemberId = 100L; // ProjectMember의 ID
+    private final Long memberMemberId = 101L;
 
     @BeforeEach
     void setUp() {
@@ -63,7 +67,14 @@ class ProjectMemberServiceTest {
                 .user(mockUser)
                 .role(ProjectRole.ADMIN)
                 .build();
-        ReflectionTestUtils.setField(mockAdminMember, "id", memberId);
+        ReflectionTestUtils.setField(mockAdminMember, "id", adminMemberId);
+
+        mockMemberMember = ProjectMember.builder()
+                .project(mockProject)
+                .user(mockMemberUser)
+                .role(ProjectRole.MEMBER)
+                .build();
+        ReflectionTestUtils.setField(mockMemberMember, "id", memberMemberId);
     }
 
     @Test
@@ -167,16 +178,16 @@ class ProjectMemberServiceTest {
         ProjectMemberPatchDTO dto = ProjectMemberPatchDTO.builder().role(ProjectRole.MEMBER).build();
 
         // 1. ⭐️ 'findByProjectIdAndMemberId'가 'mockAdminMember' (기존 ADMIN) 반환
-        given(projectMemberRepository.findByProjectIdAndMemberId(projectId, memberId)).willReturn(Optional.of(mockAdminMember));
+        given(projectMemberRepository.findByProjectIdAndMemberId(projectId, adminMemberId)).willReturn(Optional.of(mockAdminMember));
 
         // 2. ⭐️ 'countAdmin'은 1명 이상(예: 2명)이라고 가정
         given(projectMemberRepository.countAdmin(projectId)).willReturn(2L);
 
         // When
-        Long updatedId = projectMemberService.updateRole(projectId, memberId, dto);
+        Long updatedId = projectMemberService.updateRole(projectId, adminMemberId, dto);
 
         // Then
-        assertThat(updatedId).isEqualTo(memberId);
+        assertThat(updatedId).isEqualTo(adminMemberId);
         // 3. ⭐️ 'mockAdminMember' 객체의 'role'이 MEMBER로 변경되었는지 (더티 체킹 검증)
         assertThat(mockAdminMember.getRole()).isEqualTo(ProjectRole.MEMBER);
     }
@@ -187,14 +198,14 @@ class ProjectMemberServiceTest {
         // Given
         ProjectMemberPatchDTO dto = ProjectMemberPatchDTO.builder().role(ProjectRole.MEMBER).build(); // ⭐️ 강등 시도
 
-        given(projectMemberRepository.findByProjectIdAndMemberId(projectId, memberId)).willReturn(Optional.of(mockAdminMember));
+        given(projectMemberRepository.findByProjectIdAndMemberId(projectId, adminMemberId)).willReturn(Optional.of(mockAdminMember));
 
         // 1. ⭐️ 'countAdmin'이 1명이라고 '가정'
         given(projectMemberRepository.countAdmin(projectId)).willReturn(1L);
 
         // When & Then
         // 2. ⭐️ 'IllegalArgumentException' 예외 검증
-        assertThatThrownBy(() -> projectMemberService.updateRole(projectId, memberId, dto))
+        assertThatThrownBy(() -> projectMemberService.updateRole(projectId, adminMemberId, dto))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("최소한 한명의 ADMIN");
 
@@ -210,12 +221,12 @@ class ProjectMemberServiceTest {
         ReflectionTestUtils.setField(mockAdminMember, "role", ProjectRole.MEMBER);
         ProjectMemberPatchDTO dto = ProjectMemberPatchDTO.builder().role(ProjectRole.VIEWER).build();
 
-        given(projectMemberRepository.findByProjectIdAndMemberId(projectId, memberId)).willReturn(Optional.of(mockAdminMember));
+        given(projectMemberRepository.findByProjectIdAndMemberId(projectId, adminMemberId)).willReturn(Optional.of(mockAdminMember));
 
         // (countAdmin Mocking 불필요)
 
         // When
-        projectMemberService.updateRole(projectId, memberId, dto);
+        projectMemberService.updateRole(projectId, adminMemberId, dto);
 
         // Then
         // 2. ⭐️ 'countAdmin'이 '절대' 호출되지 않았는지 검증 (if문 분기 검증)
@@ -224,30 +235,82 @@ class ProjectMemberServiceTest {
     }
 
     @Test
-    @DisplayName("delete: 멤버를 성공적으로 삭제한다 (JPQL)")
-    void testDeleteSuccess() {
-        // Given
-        // 1. ⭐️ 'deleteMember' JPQL 쿼리가 1을 반환하도록 '가정' (1행 삭제)
-        given(projectMemberRepository.deleteMember(projectId, userId)).willReturn(1);
+    @DisplayName("delete: 멤버(MEMBER)를 성공적으로 삭제한다")
+    void testDeleteSuccessAsMember() {
+        // Given (준비)
+        // 1. [Mocking] 'findByProjectIdAndMemberId'가 'mockMemberMember'를 반환하도록 '가정'
+        //    (주의: findByProjectIdAndMemberId의 2번째 파라미터가 ProjectMember PK라고 가정)
+        given(projectMemberRepository.findByProjectIdAndMemberId(projectId, memberMemberId))
+                .willReturn(Optional.of(mockMemberMember));
 
-        // When
-        projectMemberService.delete(projectId, userId);
+        // When (실행)
+        projectMemberService.delete(projectId, memberMemberId);
 
-        // Then
-        // 2. ⭐️ 'deleteMember'가 1번 호출되었는지 검증
-        verify(projectMemberRepository).deleteMember(projectId, userId);
+        // Then (검증)
+        // 2. ⭐️ [검증] 'if (targetMember.getRole() == ADMIN)' 분기(if문)를 건너뛰었으므로,
+        //    'countAdmin'은 '절대' 호출되면 안 됨
+        verify(projectMemberRepository, never()).countAdmin(anyLong());
+
+        // 3. ⭐️ [검증] 'delete'가 'mockMemberMember' 객체로 1번 호출되었는지
+        verify(projectMemberRepository).delete(mockMemberMember);
     }
 
     @Test
-    @DisplayName("delete: 삭제할 멤버가 없으면 404 예외를 던진다 (JPQL)")
-    void testDeleteFailNotFound() {
-        // Given
-        // 1. ⭐️ 'deleteMember' JPQL 쿼리가 0을 반환하도록 '가정' (0행 삭제)
-        given(projectMemberRepository.deleteMember(projectId, 999L)).willReturn(0);
+    @DisplayName("delete: 여러 ADMIN 중 한 명을 성공적으로 삭제한다")
+    void testDeleteSuccessAsAdminWhenNotLast() {
+        // Given (준비)
+        // 1. [Mocking] 'findByProjectIdAndMemberId'가 'mockAdminMember'를 반환
+        given(projectMemberRepository.findByProjectIdAndMemberId(projectId, adminMemberId))
+                .willReturn(Optional.of(mockAdminMember));
 
-        // When & Then
-        // 2. ⭐️ 'EntityNotFoundException' 예외 검증
-        assertThatThrownBy(() -> projectMemberService.delete(projectId, 999L))
+        // 2. ⭐️ [Mocking] 'countAdmin'이 1명 이상(예: 2명)을 반환
+        given(projectMemberRepository.countAdmin(projectId)).willReturn(2L);
+
+        // When (실행)
+        projectMemberService.delete(projectId, adminMemberId);
+
+        // Then (검증)
+        // 3. ⭐️ [검증] 'countAdmin'이 호출되었는지
+        verify(projectMemberRepository).countAdmin(projectId);
+
+        // 4. ⭐️ [검증] 'delete'가 성공적으로 호출되었는지
+        verify(projectMemberRepository).delete(mockAdminMember);
+    }
+
+    @Test
+    @DisplayName("delete: 마지막 ADMIN을 삭제하려 하면 400 예외를 던진다")
+    void testDeleteFailWhenLastAdmin() {
+        // Given (준비)
+        // 1. [Mocking] 'findByProjectIdAndMemberId'가 'mockAdminMember'를 반환
+        given(projectMemberRepository.findByProjectIdAndMemberId(projectId, adminMemberId))
+                .willReturn(Optional.of(mockAdminMember));
+
+        // 2. ⭐️ [Mocking] 'countAdmin'이 1명을 반환
+        given(projectMemberRepository.countAdmin(projectId)).willReturn(1L);
+
+        // When & Then (실행 및 검증)
+        // 3. ⭐️ [검증] 'IllegalArgumentException' 예외가 발생하는지
+        assertThatThrownBy(() -> projectMemberService.delete(projectId, adminMemberId))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("최소한 한명의 ADMIN이 필요합니다.");
+
+        // 4. ⭐️ [검증] 'delete'는 절대 호출되면 안 됨
+        verify(projectMemberRepository, never()).delete(any(ProjectMember.class));
+    }
+
+    @Test
+    @DisplayName("delete: 존재하지 않는 멤버를 삭제하려 하면 404 예외를 던진다")
+    void testDeleteFailWhenMemberNotFound() {
+        // Given (준비)
+        Long invalidMemberId = 999L;
+
+        // 1. ⭐️ [Mocking] 'findByProjectIdAndMemberId'가 빈 Optional을 반환
+        given(projectMemberRepository.findByProjectIdAndMemberId(projectId, invalidMemberId))
+                .willReturn(Optional.empty());
+
+        // When & Then (실행 및 검증)
+        // 2. ⭐️ [검증] 'EntityNotFoundException' 예외가 발생하는지
+        assertThatThrownBy(() -> projectMemberService.delete(projectId, invalidMemberId))
                 .isInstanceOf(EntityNotFoundException.class)
                 .hasMessageContaining("존재하지 않는 멤버입니다.");
     }
