@@ -243,10 +243,10 @@ class TaskServiceTest {
         assertThat(resultPage.getContent()).hasSize(2);
 
         // 6. [검증] Task 1 (100L)은 Label이 1개여야 함
-        TaskResponseDTO dto1 = resultPage.getContent().get(0);
+        TaskResponseDTO dto1 = resultPage.getContent().getFirst();
         assertThat(dto1.getTaskId()).isEqualTo(100L);
         assertThat(dto1.getLabels()).hasSize(1);
-        assertThat(dto1.getLabels().get(0).getName()).isEqualTo("Bug");
+        assertThat(dto1.getLabels().getFirst().getName()).isEqualTo("Bug");
 
         // 7. [검증] Task 2 (101L)는 Label이 0개여야 함
         TaskResponseDTO dto2 = resultPage.getContent().get(1);
