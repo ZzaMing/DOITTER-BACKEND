@@ -27,6 +27,7 @@ public class TaskCreateDTO {
 
     private String description;
 
+    @NotNull(message = "태스트 상태는 필수입니다.")
     private TaskState state;
 
     private int orderIndex;

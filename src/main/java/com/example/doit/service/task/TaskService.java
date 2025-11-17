@@ -210,6 +210,8 @@ public class TaskService {
         return TaskDetailResponseDTO.builder()
                 .taskId(task.getId())
                 .title(task.getTitle())
+                .userId(task.getUser().getId())
+                .userName(task.getUser().getName())
                 .dueDate(task.getDueDate())
                 .description(task.getDescription())
                 .state(task.getState())
